@@ -14,6 +14,29 @@ Static website for E-Ride Lab (Tunis) in French, Arabic (right-to-left) and Engl
 
 To change a sentence, edit the same key in the three language files. If a key is missing in Arabic or English, the French text is shown.
 
+## Edit text yourself (no installation needed)
+
+All the words on the site live in three files: `src/i18n/fr.json` (French), `src/i18n/ar.json` (Arabic) and `src/i18n/en.json` (English). Each line is `"key": "text"`. Only change the text on the right, between the quotes.
+
+1. Open the file on GitHub, for example https://github.com/eridelab0-hash/eridelab-website/blob/main/src/i18n/fr.json
+2. Click the pencil icon (Edit this file).
+3. Use Ctrl+F to find the sentence you want to change, and edit the text between the quotes.
+4. Click **Commit changes…**, then **Commit changes** again.
+5. Cloudflare rebuilds the site. The change is live in about a minute.
+
+Rules that keep the site working:
+
+- Keep the quotes `"` around the text and the comma `,` at the end of the line.
+- To use a quote inside a sentence, write `\"` or use « » instead.
+- Do the same change in the other two language files, using the same key.
+- Don't rename the keys on the left.
+
+If something breaks, Cloudflare keeps the previous version online, and GitHub's history lets you undo the change.
+
+Home page keys, from top to bottom: `home.eyebrow`, `home.headline`, `home.sub`, `home.trust.1`–`4`, `home.scooters.*`, `home.services.*` and `svc.*`, `home.delivery.*` and `delivery.*`, `home.why.*` and `why.*`, `home.steps.*` and `step.*`, `home.visit.*`, `home.final.*`. The pre-filled WhatsApp messages are the `wa.*` keys. The browser tab title and the Google description are `meta.home.title` and `meta.home.description`.
+
+To reorder or remove a home page section, edit `src/views/Home.astro` (each `<section>` block is one section) or ask Claude.
+
 ## Preview on Windows
 
 One-time setup:

@@ -1,21 +1,29 @@
 ---
-// Home page: hero, trust strip, services, why us, steps, scooters, location, final CTA.
+// Home page: hero, scooters, what we offer, delivery, why us, ordering steps, location, final CTA.
+// Text lives in src/i18n/*.json; the order of sections is the order below.
 import Icon from '../components/Icon.astro';
 import { type Lang, type RouteKey, t, pathFor, whatsappLink } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
-const services: { key: string; icon: 'wrench' | 'battery-check' | 'battery-pack' | 'bag'; route: RouteKey }[] = [
-  { key: 'repair', icon: 'wrench', route: 'services' },
-  { key: 'battery', icon: 'battery-check', route: 'services' },
+// Order matters: selling comes first, repair last.
+const services: { key: string; icon: 'scooter' | 'bag' | 'battery-check' | 'battery-pack' | 'wrench'; route: RouteKey }[] = [
+  { key: 'shop', icon: 'scooter', route: 'shop' },
+  { key: 'parts', icon: 'bag', route: 'shop' },
+  { key: 'battery', icon: 'battery-check', route: 'shop' },
   { key: 'packs', icon: 'battery-pack', route: 'batteries' },
-  { key: 'shop', icon: 'bag', route: 'shop' },
+  { key: 'repair', icon: 'wrench', route: 'services' },
 ];
 const why = [
-  { n: 1, icon: 'zap' },
-  { n: 2, icon: 'battery-check' },
-  { n: 3, icon: 'shield' },
-  { n: 4, icon: 'whatsapp' },
+  { n: 1, icon: 'shield' },
+  { n: 2, icon: 'truck' },
+  { n: 3, icon: 'battery-check' },
+  { n: 4, icon: 'wrench' },
+] as const;
+const delivery = [
+  { n: 1, icon: 'whatsapp' },
+  { n: 2, icon: 'truck' },
+  { n: 3, icon: 'store' },
 ] as const;
 // Featured scooters. Prices and stock come from the product sheet in step 5.
 const scooters = ['Xiaomi Electric Scooter 4 Pro', 'Segway-Ninebot Max G30', 'KuKirin G2 Pro'];
@@ -27,24 +35,53 @@ const scooters = ['Xiaomi Electric Scooter 4 Pro', 'Segway-Ninebot Max G30', 'Ku
       <h1>{t(lang, 'home.headline')}</h1>
       <p class="sub">{t(lang, 'home.sub')}</p>
       <div class="actions">
+        <a class="btn btn--gold" href={pathFor('shop', lang)}>
+          <Icon name="bag" />{t(lang, 'home.cta.shop')}
+        </a>
         <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.default'))}>
           <Icon name="whatsapp" />{t(lang, 'cta.whatsapp')}
         </a>
-        <a class="btn btn--outline" href={pathFor('contact', lang)}>{t(lang, 'home.cta.quote')}</a>
       </div>
     </div>
-    <div class="photo-placeholder hero-photo">{t(lang, 'placeholder.photo')} – atelier / workshop</div>
+    <div class="photo-placeholder hero-photo">{t(lang, 'placeholder.photo')} – trottinettes / scooters</div>
   </div>
   <ul class="container trust" role="list">
-    {[1, 2, 3, 4].map((n) => <li><Icon name="zap" size={14} />{t(lang, `home.trust.${n}`)}</li>)}
+    {[1, 2, 3, 4].map((n) => <li><Icon name={n === 1 ? 'truck' : 'zap'} size={14} />{t(lang, `home.trust.${n}`)}</li>)}
   </ul>
 </section>
 
+
+
+
+
+
+
+
+
 <section class="section">
+  <div class="container">
+    <p class="eyebrow">{t(lang, 'home.scooters.eyebrow')}</p>
+    <h2>{t(lang, 'home.scooters.title')}</h2>
+    <div class="grid grid--3">
+      {scooters.map((name) => (
+        <article class="card scooter">
+          <div class="photo-placeholder">{t(lang, 'placeholder.photo')}</div>
+          <h3 class="ltr">{name}</h3>
+          <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.scooter').replace('{name}', name))}>
+            <Icon name="whatsapp" />{t(lang, 'home.scooters.ask')}
+          </a>
+        </article>
+      ))}
+    </div>
+    <p class="center"><a href={pathFor('shop', lang)}>{t(lang, 'home.scooters.all')} <span aria-hidden="true" class="arrow">→</span></a></p>
+  </div>
+</section>
+
+<section class="section section--alt">
   <div class="container">
     <p class="eyebrow">{t(lang, 'home.services.eyebrow')}</p>
     <h2>{t(lang, 'home.services.title')}</h2>
-    <div class="grid grid--4 services">
+    <div class="grid grid--3 services">
       {services.map((s) => (
         <a class="card service" href={pathFor(s.route, lang)}>
           <span class="icon-badge"><Icon name={s.icon} size={28} /></span>
@@ -52,6 +89,28 @@ const scooters = ['Xiaomi Electric Scooter 4 Pro', 'Segway-Ninebot Max G30', 'Ku
           <p>{t(lang, `svc.${s.key}.text`)}</p>
           <span class="more">{t(lang, 'svc.more')} <span aria-hidden="true" class="arrow">→</span></span>
         </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="section delivery">
+  <div class="container">
+    <div class="delivery-head">
+      <span class="icon-badge big"><Icon name="truck" size={36} /></span>
+      <div>
+        <p class="eyebrow">{t(lang, 'home.delivery.eyebrow')}</p>
+        <h2>{t(lang, 'home.delivery.title')}</h2>
+        <p class="lead">{t(lang, 'home.delivery.text')}</p>
+      </div>
+    </div>
+    <div class="grid grid--3">
+      {delivery.map((d) => (
+        <div class="card delivery-item">
+          <span class="icon-badge"><Icon name={d.icon} size={24} /></span>
+          <h3>{t(lang, `delivery.${d.n}.title`)}</h3>
+          <p>{t(lang, `delivery.${d.n}.text`)}</p>
+        </div>
       ))}
     </div>
   </div>
@@ -75,7 +134,7 @@ const scooters = ['Xiaomi Electric Scooter 4 Pro', 'Segway-Ninebot Max G30', 'Ku
   </div>
 </section>
 
-<section class="section">
+<section class="section section--alt">
   <div class="container">
     <p class="eyebrow">{t(lang, 'home.steps.eyebrow')}</p>
     <h2>{t(lang, 'home.steps.title')}</h2>
@@ -88,28 +147,9 @@ const scooters = ['Xiaomi Electric Scooter 4 Pro', 'Segway-Ninebot Max G30', 'Ku
         </li>
       ))}
     </ol>
-    <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.quote'))}>
+    <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.default'))}>
       <Icon name="whatsapp" />{t(lang, 'cta.whatsapp')}
     </a>
-  </div>
-</section>
-
-<section class="section section--alt">
-  <div class="container">
-    <p class="eyebrow">{t(lang, 'home.scooters.eyebrow')}</p>
-    <h2>{t(lang, 'home.scooters.title')}</h2>
-    <div class="grid grid--3">
-      {scooters.map((name) => (
-        <article class="card scooter">
-          <div class="photo-placeholder">{t(lang, 'placeholder.photo')}</div>
-          <h3 class="ltr">{name}</h3>
-          <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.scooter').replace('{name}', name))}>
-            <Icon name="whatsapp" />{t(lang, 'home.scooters.ask')}
-          </a>
-        </article>
-      ))}
-    </div>
-    <p class="center"><a href={pathFor('shop', lang)}>{t(lang, 'home.scooters.all')} <span aria-hidden="true" class="arrow">→</span></a></p>
   </div>
 </section>
 
@@ -183,6 +223,11 @@ const scooters = ['Xiaomi Electric Scooter 4 Pro', 'Segway-Ninebot Max G30', 'Ku
   .scooter :global(.photo-placeholder) { aspect-ratio: 1; }
   .center { text-align: center; margin-block-start: var(--space-3); font-weight: 600; }
 
+  .delivery-head { display: flex; gap: var(--space-3); align-items: flex-start; margin-block-end: var(--space-4); }
+  .icon-badge.big { width: 4.5rem; height: 4.5rem; border-radius: 1.2rem; background: var(--ink); color: var(--gold); }
+  .lead { font-size: var(--step-1); color: var(--ink-soft); max-width: 46rem; }
+  .delivery-item p { color: var(--ink-soft); margin: 0; }
+  @media (max-width: 40rem) { .delivery-head { flex-direction: column; } }
   .visit { display: grid; gap: var(--space-4); align-items: center; }
   @media (min-width: 48rem) { .visit { grid-template-columns: 1fr 1fr; } }
 
