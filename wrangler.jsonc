@@ -1,0 +1,11 @@
+// Cloudflare Workers static hosting config. Cloudflare runs `npm run build`,
+// then serves the generated `dist/` folder. No server code.
+{
+  "name": "eridelab-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash"
+  }
+}
