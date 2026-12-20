@@ -1,28 +1,64 @@
 ---
-// Generates every page in every language from the `routes` table in src/i18n/index.ts.
+// Generates every page in every language:
+// - the fixed pages from the `routes` table in src/i18n/index.ts
+// - one page per product from the product sheet (src/data/products.ts)
 // French at the root, Arabic under /ar/, English under /en/.
 import Base from '../layouts/Base.astro';
 import Home from '../views/Home.astro';
+import Shop from '../views/Shop.astro';
+import ProductView from '../views/Product.astro';
 import Placeholder from '../views/Placeholder.astro';
-import { type Lang, type RouteKey, routes, languages, pathFor, t } from '../i18n';
+import { type Lang, type RouteKey, routes, languages, pathFor, productPath, t } from '../i18n';
+import { type Product, getProducts, formatPrice } from '../data/products';
+import { site } from '../site.config';
 
-export function getStaticPaths() {
-  return (Object.keys(routes) as RouteKey[]).flatMap((route) =>
-    (Object.keys(languages) as Lang[]).map((lang) => ({
-      params: { path: pathFor(route, lang).replace(/^\/|\/$/g, '') || undefined },
-      props: { lang, route },
-    })),
+export async function getStaticPaths() {
+  const strip = (p: string) => p.replace(/^\/|\/$/g, '') || undefined;
+  const langs = Object.keys(languages) as Lang[];
+  const pages = (Object.keys(routes) as RouteKey[]).flatMap((route) =>
+    langs.map((lang) => ({ params: { path: strip(pathFor(route, lang)) }, props: { lang, route } })),
   );
+  const products = (await getProducts()).flatMap((product) =>
+    langs.map((lang) => ({ params: { path: strip(productPath(product.id, lang)) }, props: { lang, route: 'shop' as RouteKey, product } })),
+  );
+  return [...pages, ...products];
 }
 
-const { lang, route } = Astro.props as { lang: Lang; route: RouteKey };
-const views: Partial<Record<RouteKey, any>> = { home: Home };
+const { lang, route, product } = Astro.props as { lang: Lang; route: RouteKey; product?: Product };
+const views: Partial<Record<RouteKey, any>> = { home: Home, shop: Shop };
 const View = views[route] ?? Placeholder;
-const title = t(lang, `meta.${route}.title`);
-const description = t(lang, `meta.${route}.description`) === `meta.${route}.description`
-  ? t(lang, 'meta.home.description')
-  : t(lang, `meta.${route}.description`);
+const meta = (key: string, fallback: string) => {
+  const v = t(lang, key);
+  return v === key ? fallback : v;
+};
+
+let title = meta(`meta.${route}.title`, site.name);
+let description = meta(`meta.${route}.description`, t(lang, 'meta.home.description'));
+let paths: Record<Lang, string> | undefined;
+let jsonLd: object | undefined;
+if (product) {
+  const price = formatPrice(product.price, lang);
+  title = `${product.name[lang]}${price ? ` – ${price}` : ''} | E-Ride Lab ${lang === 'ar' ? 'تونس' : 'Tunisie'}`;
+  description = `${product.short[lang] ? product.short[lang] + ' ' : ''}${t(lang, 'shop.delivery')}`;
+  paths = { fr: productPath(product.id, 'fr'), ar: productPath(product.id, 'ar'), en: productPath(product.id, 'en') };
+  const availability = { in_stock: 'InStock', low: 'LimitedAvailability', on_order: 'BackOrder', out: 'OutOfStock' }[product.stock];
+  jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name[lang],
+    brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+    description: product.short[lang] || undefined,
+    image: product.photo ? new URL(product.photo, Astro.site).href : undefined,
+    sku: product.id,
+    offers: product.price
+      ? { '@type': 'Offer', priceCurrency: 'TND', price: product.price, availability: `https://schema.org/${availability}`,
+          url: new URL(productPath(product.id, lang), Astro.site).href }
+      : undefined,
+  };
+}
 ---
-<Base lang={lang} route={route} title={title} description={description}>
-  <View lang={lang} route={route} />
+<Base lang={lang} route={route} title={title} description={description} paths={paths} image={product?.photo ?? undefined}
+  whatsappMessage={product ? t(lang, 'wa.order').replace('{name}', product.name[lang]).replace('{price}', '') : undefined}>
+  {jsonLd && <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  {product ? <ProductView lang={lang} product={product} /> : <View lang={lang} route={route} />}
 </Base>

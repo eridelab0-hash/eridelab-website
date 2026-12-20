@@ -204,6 +204,7 @@ img, svg { max-width: 100%; height: auto; display: block; }
 }
 
 .grid { display: grid; gap: var(--space-3); }
+.grid > * { min-width: 0; }
 @media (min-width: 40rem) { .grid--2 { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 64rem) {
   .grid--3 { grid-template-columns: repeat(3, 1fr); }

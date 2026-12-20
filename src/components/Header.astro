@@ -2,8 +2,8 @@
 import Icon from './Icon.astro';
 import { type Lang, type RouteKey, t, pathFor, languages } from '../i18n';
 
-interface Props { lang: Lang; route: RouteKey }
-const { lang, route } = Astro.props;
+interface Props { lang: Lang; route: RouteKey; paths?: Record<Lang, string> }
+const { lang, route, paths } = Astro.props;
 const nav: RouteKey[] = ['services', 'shop', 'batteries', 'about', 'contact'];
 const langs = Object.keys(languages) as Lang[];
 ---
@@ -23,7 +23,7 @@ const langs = Object.keys(languages) as Lang[];
 
     <div class="lang" role="group" aria-label={t(lang, 'nav.language')}>
       {langs.map((l) => (
-        <a href={pathFor(route, l)} lang={l} hreflang={l} aria-current={l === lang ? 'true' : undefined}>
+        <a href={paths?.[l] ?? pathFor(route, l)} lang={l} hreflang={l} aria-current={l === lang ? 'true' : undefined}>
           {l === 'ar' ? 'عربي' : l.toUpperCase()}
         </a>
       ))}

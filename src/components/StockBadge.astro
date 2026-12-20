@@ -1,0 +1,15 @@
+---
+import { type Lang, t } from '../i18n';
+import type { Stock } from '../data/products';
+interface Props { stock: Stock; lang: Lang }
+const { stock, lang } = Astro.props;
+---
+<span class:list={['stock', stock]}>{t(lang, `stock.${stock}`)}</span>
+<style>
+  .stock { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 99px; white-space: nowrap; }
+  .stock::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+  .in_stock { color: var(--ok); background: #e6f4ec; }
+  .low { color: var(--warn); background: #fdf1df; }
+  .on_order { color: #4a4a52; background: #eeeeec; }
+  .out { color: #a3332b; background: #fbe9e7; }
+</style>

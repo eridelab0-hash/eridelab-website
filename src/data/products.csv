@@ -1,0 +1,8 @@
+id,category,brand,name_fr,name_ar,name_en,price_tnd,stock,photo,short_fr,short_ar,short_en,featured
+xiaomi-4-pro,scooter,Xiaomi,Xiaomi Electric Scooter 4 Pro,شاومي Electric Scooter 4 Pro,Xiaomi Electric Scooter 4 Pro,,in_stock,,"Trottinette pliable, roues 10 pouces, idéale pour la ville.","ترتينة قابلة للطي، عجلات 10 بوصة، مثالية للمدينة.","Foldable scooter with 10-inch tyres, ideal for the city.",yes
+segway-max-g30,scooter,Segway-Ninebot,Segway-Ninebot Max G30,سيغواي-ناينبوت Max G30,Segway-Ninebot Max G30,,in_stock,,"Grande autonomie et pneus 10 pouces sans chambre à air.","مسافة طويلة وعجلات 10 بوصة بدون شمبريار.","Long range and 10-inch tubeless tyres.",yes
+kukirin-g2-pro,scooter,KuKirin,KuKirin G2 Pro,كوكيرين G2 Pro,KuKirin G2 Pro,,in_stock,,"Trottinette puissante avec suspensions, pour les trajets exigeants.","ترتينة قوية بأمورتيسورات، للطرقات الصعيبة.","Powerful scooter with suspension for demanding rides.",yes
+chargeur-42v-2a,charger,Universel,Chargeur trottinette 42V 2A,شاحن ترتينة 42V 2A,Scooter charger 42V 2A,,on_order,,Pour batteries 36V (10S).,لبطاريات 36V (10S).,For 36V (10S) batteries.,no
+bms-10s-36v,bms,Universel,BMS 10S 36V,BMS 10S 36V,BMS 10S 36V,,on_order,,Carte de protection pour batteries Li-ion 36V.,بطاقة حماية لبطاريات ليثيوم 36V.,Protection board for 36V Li-ion batteries.,no
+pneu-10-pouces,tyre,Universel,Pneu 10 x 2.5 pouces,عجلة 10 × 2.5 بوصة,Tyre 10 x 2.5 inch,,on_order,,Compatible avec la plupart des trottinettes 10 pouces.,متوافقة مع أغلب ترتينات 10 بوصة.,Fits most 10-inch scooters.,no
+cellules-21700,cell,Universel,Cellule lithium 21700,خلية ليثيوم 21700,21700 lithium cell,,on_order,,Pour assemblage et réparation de batteries.,لتركيب وتصليح البطاريات.,For battery building and repair.,no

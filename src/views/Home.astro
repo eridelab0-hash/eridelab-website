@@ -2,7 +2,9 @@
 // Home page: hero, scooters, what we offer, delivery, why us, ordering steps, location, final CTA.
 // Text lives in src/i18n/*.json; the order of sections is the order below.
 import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
 import { type Lang, type RouteKey, t, pathFor, whatsappLink } from '../i18n';
+import { getProducts } from '../data/products';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
@@ -25,8 +27,8 @@ const delivery = [
   { n: 2, icon: 'truck' },
   { n: 3, icon: 'store' },
 ] as const;
-// Featured scooters. Prices and stock come from the product sheet in step 5.
-const scooters = ['Xiaomi Electric Scooter 4 Pro', 'Segway-Ninebot Max G30', 'KuKirin G2 Pro'];
+// Featured products: rows marked "featured = yes" in the product sheet.
+const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
 ---
 <section class="hero">
   <div class="container hero-grid">
@@ -63,15 +65,7 @@ const scooters = ['Xiaomi Electric Scooter 4 Pro', 'Segway-Ninebot Max G30', 'Ku
     <p class="eyebrow">{t(lang, 'home.scooters.eyebrow')}</p>
     <h2>{t(lang, 'home.scooters.title')}</h2>
     <div class="grid grid--3">
-      {scooters.map((name) => (
-        <article class="card scooter">
-          <div class="photo-placeholder">{t(lang, 'placeholder.photo')}</div>
-          <h3 class="ltr">{name}</h3>
-          <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.scooter').replace('{name}', name))}>
-            <Icon name="whatsapp" />{t(lang, 'home.scooters.ask')}
-          </a>
-        </article>
-      ))}
+      {featured.map((p) => <ProductCard product={p} lang={lang} />)}
     </div>
     <p class="center"><a href={pathFor('shop', lang)}>{t(lang, 'home.scooters.all')} <span aria-hidden="true" class="arrow">→</span></a></p>
   </div>
@@ -218,9 +212,6 @@ const scooters = ['Xiaomi Electric Scooter 4 Pro', 'Segway-Ninebot Max G30', 'Ku
   .num { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 2px solid var(--gold); color: var(--gold-text); font-weight: 800; margin-block-end: var(--space-2); font-family: var(--font-head); }
   .step p { color: var(--ink-soft); }
 
-  .scooter { display: flex; flex-direction: column; gap: var(--space-2); }
-  .scooter h3 { margin: 0; }
-  .scooter :global(.photo-placeholder) { aspect-ratio: 1; }
   .center { text-align: center; margin-block-start: var(--space-3); font-weight: 600; }
 
   .delivery-head { display: flex; gap: var(--space-3); align-items: flex-start; margin-block-end: var(--space-4); }

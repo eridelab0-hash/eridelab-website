@@ -1,0 +1,104 @@
+---
+// Shop: all products from the product sheet, filterable by category and brand.
+import Icon from '../components/Icon.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { type Lang, t, whatsappLink } from '../i18n';
+import { getProducts } from '../data/products';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const products = await getProducts();
+// Scooters first, then the rest in sheet order.
+const sorted = [...products].sort((a, b) => Number(b.category === 'scooter') - Number(a.category === 'scooter'));
+const categories = [...new Set(sorted.map((p) => p.category))];
+const brands = [...new Set(sorted.map((p) => p.brand).filter(Boolean))].sort();
+---
+<section class="section shop">
+  <div class="container">
+    <h1>{t(lang, 'shop.title')}</h1>
+    <p class="intro">{t(lang, 'shop.intro')}</p>
+
+    <div class="filters" data-filters>
+      <div class="chips" role="group" aria-label={t(lang, 'shop.filter.category')}>
+        <button type="button" class="chip" aria-pressed="true" data-cat="">{t(lang, 'shop.filter.all')}</button>
+        {categories.map((c) => (
+          <button type="button" class="chip" aria-pressed="false" data-cat={c}>{t(lang, `cat.${c}`)}</button>
+        ))}
+      </div>
+      <label class="brand-select">
+        <span class="visually-hidden">{t(lang, 'shop.filter.brand')}</span>
+        <select data-brand>
+          <option value="">{t(lang, 'shop.filter.allBrands')}</option>
+          {brands.map((b) => <option value={b}>{b}</option>)}
+        </select>
+      </label>
+    </div>
+    <p class="count" aria-live="polite"><span data-count>{sorted.length}</span> {t(lang, 'shop.count')}</p>
+
+    <div class="grid products" data-grid>
+      {sorted.map((p) => <ProductCard product={p} lang={lang} />)}
+    </div>
+    <p class="empty" data-empty hidden>{t(lang, 'shop.empty')}</p>
+
+    <div class="card notfound">
+      <Icon name="wrench" size={28} />
+      <p>{t(lang, 'shop.notfound')}</p>
+      <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.part'))}><Icon name="whatsapp" />{t(lang, 'shop.ask')}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Category chips + brand dropdown. Works without JS too (all products shown).
+  const root = document.querySelector<HTMLElement>('[data-filters]');
+  if (root) {
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-grid] > [data-category]')];
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-cat]')];
+    const brand = root.querySelector<HTMLSelectElement>('[data-brand]')!;
+    const count = document.querySelector('[data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    let cat = new URLSearchParams(location.search).get('cat') ?? '';
+
+    const apply = () => {
+      let shown = 0;
+      for (const c of cards) {
+        const ok = (!cat || c.dataset.category === cat) && (!brand.value || c.dataset.brand === brand.value);
+        c.hidden = !ok;
+        if (ok) shown++;
+      }
+      chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
+      count.textContent = String(shown);
+      empty.hidden = shown > 0;
+    };
+    chips.forEach((b) => b.addEventListener('click', () => {
+      cat = b.dataset.cat ?? '';
+      const url = new URL(location.href);
+      cat ? url.searchParams.set('cat', cat) : url.searchParams.delete('cat');
+      history.replaceState(null, '', url);
+      apply();
+    }));
+    brand.addEventListener('change', apply);
+    apply();
+  }
+</script>
+
+<style>
+  .intro { font-size: var(--step-1); color: var(--ink-soft); max-width: 46rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; margin-block: var(--space-3) var(--space-1); }
+  .chips { display: flex; gap: 0.5rem; overflow-x: auto; padding-block-end: 0.25rem; scrollbar-width: thin; }
+  .chip {
+    flex: none; font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 99px;
+    border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+  }
+  .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  select { font: inherit; min-height: 2.75rem; padding: 0.5rem 2rem 0.5rem 0.9rem; border-radius: var(--radius); border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+  .count { color: var(--muted); font-size: var(--step--1); }
+  .products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  @media (min-width: 48rem) { .products { grid-template-columns: repeat(3, 1fr); gap: var(--space-3); } }
+  @media (min-width: 72rem) { .products { grid-template-columns: repeat(4, 1fr); } }
+  .products :global([hidden]) { display: none; }
+  .notfound { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-4); background: var(--surface-2); box-shadow: none; }
+  .notfound p { flex: 1 1 16rem; margin: 0; font-weight: 600; }
+  .notfound :global(svg) { color: var(--gold-text); }
+</style>

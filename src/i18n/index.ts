@@ -36,6 +36,11 @@ export function pathFor(route: RouteKey, lang: Lang): string {
   return `${prefix}/${slug ? slug + '/' : ''}`;
 }
 
+/** URL of a product page, e.g. /boutique/segway-max-g30/ or /ar/shop/segway-max-g30/ */
+export function productPath(id: string, lang: Lang): string {
+  return `${pathFor('shop', lang)}${id}/`;
+}
+
 /** wa.me link with a pre-filled message. */
 export function whatsappLink(message: string): string {
   return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;

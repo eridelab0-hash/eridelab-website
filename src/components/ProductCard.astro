@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import StockBadge from './StockBadge.astro';
+import { type Lang, t, whatsappLink, productPath } from '../i18n';
+import { type Product, formatPrice } from '../data/products';
+interface Props { product: Product; lang: Lang }
+const { product: p, lang } = Astro.props;
+const price = formatPrice(p.price, lang);
+const waText = t(lang, 'wa.order').replace('{name}', p.name[lang]).replace('{price}', price ? ` (${price})` : '');
+const href = productPath(p.id, lang);
+---
+<article class="card product" data-category={p.category} data-brand={p.brand}>
+  <a href={href} class="media" tabindex="-1" aria-hidden="true">
+    {p.photo
+      ? <img src={p.photo} alt="" loading="lazy" decoding="async" width="600" height="600" />
+      : <div class="photo-placeholder">{t(lang, 'placeholder.photo')}</div>}
+  </a>
+  <div class="meta">
+    <span class="brand ltr">{p.brand}</span>
+    <StockBadge stock={p.stock} lang={lang} />
+  </div>
+  <h3><a href={href}>{p.name[lang]}</a></h3>
+  <p class:list={['price', { ask: !price }]}>{price ? <span class="ltr">{price}</span> : t(lang, 'shop.price.ask')}</p>
+  <a class="btn btn--whatsapp" href={whatsappLink(waText)} aria-label={`${t(lang, 'shop.order')} – ${p.name[lang]}`}>
+    <Icon name="whatsapp" />{t(lang, 'shop.order.short')}
+  </a>
+</article>
+
+<style>
+  .product { min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; padding: var(--space-2); }
+  .media { text-decoration: none; }
+  .media img, .media :global(.photo-placeholder) { aspect-ratio: 1; width: 100%; object-fit: cover; border-radius: var(--radius); }
+  .meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: var(--step--1); }
+  .brand { color: var(--muted); font-weight: 600; }
+  h3 { margin: 0; font-size: 1.05rem; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a:hover { color: var(--gold-text); }
+  .price { margin: 0 0 auto; font-size: 1.2rem; font-weight: 800; font-family: var(--font-head); }
+  .price.ask { font-size: 0.95rem; font-weight: 700; color: var(--ink-soft); font-family: var(--font-body); }
+  .btn { width: 100%; }
+  @media (max-width: 30rem) {
+    .product { padding: 0.75rem; }
+    h3 { font-size: 0.95rem; }
+    .btn { padding-inline: 0.5rem; font-size: 0.95rem; }
+  }
+</style>

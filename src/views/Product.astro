@@ -1,0 +1,56 @@
+---
+// One product page, with Product structured data for Google.
+import Icon from '../components/Icon.astro';
+import StockBadge from '../components/StockBadge.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { type Lang, t, pathFor, whatsappLink } from '../i18n';
+import { type Product, getProducts, formatPrice } from '../data/products';
+interface Props { lang: Lang; product: Product }
+const { lang, product: p } = Astro.props;
+const price = formatPrice(p.price, lang);
+const waText = t(lang, 'wa.order').replace('{name}', p.name[lang]).replace('{price}', price ? ` (${price})` : '');
+const related = (await getProducts()).filter((o) => o.id !== p.id && o.category === p.category).slice(0, 4);
+---
+<section class="section product-page">
+  <div class="container">
+    <p><a href={pathFor('shop', lang)}><span aria-hidden="true" class="arrow">←</span> {t(lang, 'shop.back')}</a></p>
+    <div class="layout">
+      <div class="media">
+        {p.photo
+          ? <img src={p.photo} alt={p.name[lang]} width="800" height="800" />
+          : <div class="photo-placeholder">{t(lang, 'placeholder.photo')}</div>}
+      </div>
+      <div class="info">
+        <p class="eyebrow">{t(lang, `cat.${p.category}`)} · <span class="ltr">{p.brand}</span></p>
+        <h1>{p.name[lang]}</h1>
+        <StockBadge stock={p.stock} lang={lang} />
+        <p class="price">{price ? <span class="ltr">{price}</span> : t(lang, 'shop.price.ask')}</p>
+        {p.short[lang] && <p class="desc">{p.short[lang]}</p>}
+        <a class="btn btn--whatsapp big" href={whatsappLink(waText)}><Icon name="whatsapp" />{t(lang, 'shop.order')}</a>
+        <p class="delivery"><Icon name="truck" size={20} />{t(lang, 'shop.delivery')}</p>
+      </div>
+    </div>
+
+    {related.length > 0 && (
+      <div class="related">
+        <h2>{t(lang, `cat.${p.category}`)}</h2>
+        <div class="grid grid--4">{related.map((r) => <ProductCard product={r} lang={lang} />)}</div>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .layout { display: grid; gap: var(--space-4); margin-block-start: var(--space-2); }
+  @media (min-width: 56rem) { .layout { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .media img, .media :global(.photo-placeholder) { aspect-ratio: 1; width: 100%; object-fit: cover; border-radius: var(--radius-lg); }
+  h1 { font-size: var(--step-3); margin-block: 0.25rem var(--space-2); }
+  .price { font-family: var(--font-head); font-size: var(--step-3); font-weight: 800; margin-block: var(--space-2); }
+  .desc { color: var(--ink-soft); font-size: var(--step-1); }
+  .big { width: 100%; min-height: 3.5rem; font-size: 1.1rem; margin-block: var(--space-2); }
+  @media (min-width: 56rem) { .big { width: auto; } }
+  .delivery { display: flex; gap: 0.6rem; align-items: center; color: var(--ink-soft); }
+  .delivery :global(svg) { color: var(--gold-text); flex: none; }
+  .related { margin-block-start: var(--space-5); }
+  :dir(rtl) .arrow { display: inline-block; transform: scaleX(-1); }
+</style>
