@@ -42,6 +42,24 @@ function parseCsv(text: string): Record<string, string>[] {
 }
 
 const stocks: Stock[] = ['in_stock', 'low', 'on_order', 'out'];
+// Words accepted in the "stock" column (French, Arabic and English all work).
+const stockAliases: Record<string, Stock> = {
+  'en stock': 'in_stock', disponible: 'in_stock', 'متوفر': 'in_stock', 'in stock': 'in_stock',
+  'stock faible': 'low', faible: 'low', 'kmiya s8ira': 'low', 'كمية محدودة': 'low', low: 'low',
+  'sur commande': 'on_order', commande: 'on_order', 'بالطلب': 'on_order', 'on order': 'on_order',
+  rupture: 'out', epuise: 'out', 'épuisé': 'out', 'غير متوفر': 'out', 'out of stock': 'out',
+};
+function toStock(v: string): Stock {
+  const k = (v || '').trim().toLowerCase();
+  if (stocks.includes(k as Stock)) return k as Stock;
+  return stockAliases[k] ?? 'on_order';
+}
+/** Accepts a site path (/images/x.webp), any image URL, or a Google Drive share link. */
+function toPhoto(v: string): string | null {
+  if (!v) return null;
+  const m = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+  return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : v;
+}
 
 function toProduct(r: Record<string, string>): Product | null {
   if (!r.id || !r.name_fr) return null;
@@ -58,8 +76,8 @@ function toProduct(r: Record<string, string>): Product | null {
     name: pick('name'),
     short: pick('short'),
     price: r.price_tnd && Number.isFinite(price) && price > 0 ? price : null,
-    stock: stocks.includes(r.stock as Stock) ? (r.stock as Stock) : 'on_order',
-    photo: r.photo || null,
+    stock: toStock(r.stock),
+    photo: toPhoto(r.photo),
     featured: ['yes', 'oui', '1', 'true', 'x'].includes((r.featured || '').toLowerCase()),
   };
 }
@@ -68,13 +86,21 @@ let cache: Product[] | null = null;
 
 export async function getProducts(): Promise<Product[]> {
   if (cache) return cache;
+  const localFile = () => fs.readFileSync(path.join(process.cwd(), 'src/data/products.csv'), 'utf8');
   let text: string;
   if (site.productsCsvUrl) {
-    const res = await fetch(site.productsCsvUrl);
-    if (!res.ok) throw new Error(`Could not download the product sheet (${res.status})`);
-    text = await res.text();
+    try {
+      const res = await fetch(site.productsCsvUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      text = await res.text();
+      if (!text.trim().toLowerCase().startsWith('id,')) throw new Error('not a product CSV');
+    } catch (e) {
+      // Sheet unreachable: build with the last copy saved in the repo instead of failing.
+      console.warn(`[products] Google Sheet not reachable (${(e as Error).message}), using src/data/products.csv`);
+      text = localFile();
+    }
   } else {
-    text = fs.readFileSync(path.join(process.cwd(), 'src/data/products.csv'), 'utf8');
+    text = localFile();
   }
   cache = parseCsv(text).map(toProduct).filter((p): p is Product => p !== null);
   return cache;

@@ -1,0 +1,46 @@
+# Copies the product Google Sheet into src/data/products.csv.
+# When the sheet changed, it commits the new file, and Cloudflare rebuilds the site.
+# Runs every hour, or right away from GitHub: Actions > "Sync products from Google Sheet" > Run workflow.
+name: Sync products from Google Sheet
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-products
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the sheet
+        run: |
+          url=$(grep -oE "https://docs\.google\.com/spreadsheets/[^']+output=csv" src/site.config.ts)
+          if [ -z "$url" ]; then echo "No sheet URL in src/site.config.ts"; exit 0; fi
+          curl -fsSL --retry 3 "$url" -o /tmp/products.csv
+          # Safety: only accept a real product table (header starts with id, and at least one product).
+          head -c 3 /tmp/products.csv | grep -qi '^id,' || { echo "Downloaded file is not the product table"; exit 1; }
+          [ "$(grep -c . /tmp/products.csv)" -ge 2 ] || { echo "Sheet has no products, keeping the old list"; exit 1; }
+          # Normalise line endings so only real changes count.
+          tr -d '\r' < /tmp/products.csv > src/data/products.csv
+          [ -n "$(tail -c1 src/data/products.csv)" ] && echo >> src/data/products.csv || true
+
+      - name: Commit if the products changed
+        run: |
+          if git diff --quiet -- src/data/products.csv; then
+            echo "No change in the sheet."
+            exit 0
+          fi
+          git config user.name "E-Ride Lab sheet sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/products.csv
+          git commit -m "Update products from Google Sheet"
+          git push
