@@ -1,0 +1,28 @@
+---
+// Generates every page in every language from the `routes` table in src/i18n/index.ts.
+// French at the root, Arabic under /ar/, English under /en/.
+import Base from '../layouts/Base.astro';
+import Home from '../views/Home.astro';
+import Placeholder from '../views/Placeholder.astro';
+import { type Lang, type RouteKey, routes, languages, pathFor, t } from '../i18n';
+
+export function getStaticPaths() {
+  return (Object.keys(routes) as RouteKey[]).flatMap((route) =>
+    (Object.keys(languages) as Lang[]).map((lang) => ({
+      params: { path: pathFor(route, lang).replace(/^\/|\/$/g, '') || undefined },
+      props: { lang, route },
+    })),
+  );
+}
+
+const { lang, route } = Astro.props as { lang: Lang; route: RouteKey };
+const views: Partial<Record<RouteKey, any>> = { home: Home };
+const View = views[route] ?? Placeholder;
+const title = t(lang, `meta.${route}.title`);
+const description = t(lang, `meta.${route}.description`) === `meta.${route}.description`
+  ? t(lang, 'meta.home.description')
+  : t(lang, `meta.${route}.description`);
+---
+<Base lang={lang} route={route} title={title} description={description}>
+  <View lang={lang} route={route} />
+</Base>

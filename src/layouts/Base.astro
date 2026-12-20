@@ -1,5 +1,9 @@
 ---
-// Shared page shell: language, text direction, SEO tags and hreflang links.
+// Shared page shell: language, text direction, SEO tags, header, footer, WhatsApp button.
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import { type Lang, type RouteKey, dir, pathFor, languages } from '../i18n';
 
 interface Props {
@@ -7,29 +11,47 @@ interface Props {
   route: RouteKey;
   title: string;
   description: string;
+  /** Pre-filled text for the floating WhatsApp button on this page */
+  whatsappMessage?: string;
 }
-const { lang, route, title, description } = Astro.props;
+const { lang, route, title, description, whatsappMessage } = Astro.props;
 const canonical = new URL(pathFor(route, lang), Astro.site);
 const alternates = (Object.keys(languages) as Lang[]).map((l) => ({
   lang: l,
   href: new URL(pathFor(route, l), Astro.site).href,
 }));
+const ogLocale = { fr: 'fr_TN', ar: 'ar_TN', en: 'en_US' }[lang];
 ---
 <!doctype html>
 <html lang={lang} dir={dir(lang)}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
     {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
     <link rel="alternate" hreflang="x-default" href={new URL(pathFor(route, 'fr'), Astro.site).href} />
+    {lang === 'ar'
+      ? <link rel="preload" href="/fonts/noto-kufi-arabic.woff2" as="font" type="font/woff2" crossorigin />
+      : <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin />}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0E0E10" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="E-Ride Lab" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={new URL('/logo-badge.png', Astro.site).href} />
   </head>
   <body>
-    <slot />
+    <Header lang={lang} route={route} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <WhatsAppFloat lang={lang} message={whatsappMessage} />
   </body>
 </html>

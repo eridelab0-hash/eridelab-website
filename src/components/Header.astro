@@ -1,0 +1,94 @@
+---
+import Icon from './Icon.astro';
+import { type Lang, type RouteKey, t, pathFor, languages } from '../i18n';
+
+interface Props { lang: Lang; route: RouteKey }
+const { lang, route } = Astro.props;
+const nav: RouteKey[] = ['services', 'shop', 'batteries', 'about', 'contact'];
+const langs = Object.keys(languages) as Lang[];
+---
+<header class="site-header">
+  <a class="skip-link" href="#main">{t(lang, 'nav.skip')}</a>
+  <div class="container bar">
+    <a class="brand" href={pathFor('home', lang)} aria-label={`E-Ride Lab – ${t(lang, 'nav.home')}`}>
+      <img src="/logo-badge.webp" alt="" width="44" height="44" />
+      <span class="wordmark ltr">E-RIDE <span>LAB</span></span>
+    </a>
+
+    <nav class="nav-desktop" aria-label={t(lang, 'nav.menu')}>
+      {nav.map((r) => (
+        <a href={pathFor(r, lang)} aria-current={r === route ? 'page' : undefined}>{t(lang, `nav.${r}`)}</a>
+      ))}
+    </nav>
+
+    <div class="lang" role="group" aria-label={t(lang, 'nav.language')}>
+      {langs.map((l) => (
+        <a href={pathFor(route, l)} lang={l} hreflang={l} aria-current={l === lang ? 'true' : undefined}>
+          {l === 'ar' ? 'عربي' : l.toUpperCase()}
+        </a>
+      ))}
+    </div>
+
+    <details class="nav-mobile">
+      <summary aria-label={t(lang, 'nav.menu')}>
+        <Icon name="menu" class="open" /><Icon name="close" class="shut" />
+      </summary>
+      <nav aria-label={t(lang, 'nav.menu')}>
+        {['home' as RouteKey, ...nav].map((r) => (
+          <a href={pathFor(r, lang)} aria-current={r === route ? 'page' : undefined}>{t(lang, `nav.${r}`)}</a>
+        ))}
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgb(14 14 16 / 0.96);
+    backdrop-filter: blur(8px);
+    color: #f2f2f0;
+    border-block-end: 1px solid rgb(201 162 39 / 0.35);
+  }
+  .bar { display: flex; align-items: center; gap: 0.5rem; min-height: 4rem; }
+  @media (min-width: 26rem) { .bar { gap: var(--space-2); } }
+  .brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: #fff; margin-inline-end: auto; }
+  .brand img { border-radius: 50%; background: #fff; width: 38px; height: 38px; }
+  @media (min-width: 26rem) { .brand img { width: 44px; height: 44px; } }
+  .brand { gap: 0.45rem; }
+  .wordmark { font-family: 'Montserrat', sans-serif; font-weight: 600; letter-spacing: 0.06em; font-size: 0.85rem; letter-spacing: 0.03em; white-space: nowrap; }
+  @media (min-width: 26rem) { .wordmark { font-size: 1.05rem; letter-spacing: 0.06em; } }
+  .wordmark span { color: var(--gold); }
+
+  .nav-desktop { display: none; gap: var(--space-3); }
+  .nav-desktop a, .nav-mobile a { color: #e8e8e4; text-decoration: none; font-weight: 500; }
+  .nav-desktop a:hover, .nav-desktop a[aria-current] { color: var(--gold-on-dark); }
+  .nav-desktop a[aria-current] { box-shadow: inset 0 -2px 0 var(--gold); }
+
+  .lang { display: flex; gap: 0.25rem; font-size: 0.85rem; }
+  .lang a {
+    color: #cfcfc9; text-decoration: none; padding: 0.35rem 0.4rem; border-radius: 0.4rem;
+    min-width: 2rem; min-height: 2.5rem; display: grid; place-items: center;
+  }
+  .lang a[aria-current] { color: var(--ink); background: var(--gold); font-weight: 700; }
+
+  .nav-mobile summary {
+    list-style: none; cursor: pointer; display: grid; place-items: center;
+    width: 2.75rem; height: 2.75rem; border-radius: 0.5rem; color: #fff;
+  }
+  .nav-mobile summary::-webkit-details-marker { display: none; }
+  .nav-mobile :global(.shut), .nav-mobile[open] :global(.open) { display: none; }
+  .nav-mobile[open] :global(.shut) { display: block; }
+  .nav-mobile nav {
+    position: absolute; inset-inline: 0; top: 100%;
+    background: var(--ink); border-block-end: 1px solid rgb(201 162 39 / 0.35);
+    display: flex; flex-direction: column; padding: var(--space-1) var(--space-2) var(--space-3);
+  }
+  .nav-mobile nav a { padding: 0.85rem 0; border-block-end: 1px solid #2a2a30; font-size: 1.1rem; }
+  .nav-mobile nav a[aria-current] { color: var(--gold-on-dark); }
+
+  @media (min-width: 64rem) {
+    .nav-desktop { display: flex; }
+    .nav-mobile { display: none; }
+  }
+</style>

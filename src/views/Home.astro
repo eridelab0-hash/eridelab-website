@@ -1,0 +1,23 @@
+---
+// Temporary home content (steps 1–2). The full home page arrives in step 3.
+import Icon from '../components/Icon.astro';
+import { type Lang, t, whatsappLink } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<section class="hero section--dark">
+  <div class="container">
+    <p class="eyebrow"><Icon name="zap" size={16} />{t(lang, 'status.building')}</p>
+    <h1>{t(lang, 'home.headline')}</h1>
+    <p class="sub">{t(lang, 'home.sub')}</p>
+    <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.default'))}>
+      <Icon name="whatsapp" />{t(lang, 'cta.whatsapp')}
+    </a>
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: var(--space-5); background: radial-gradient(circle at 85% 20%, rgb(201 162 39 / 0.18), transparent 45%), var(--ink); }
+  .hero h1 { max-width: 20ch; color: #fff; }
+  .sub { max-width: 40rem; font-size: var(--step-1); color: #d6d6d0; margin-block-end: var(--space-3); }
+</style>

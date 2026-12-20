@@ -22,6 +22,11 @@ export const dir = (lang: Lang) => (lang === 'ar' ? 'rtl' : 'ltr');
  */
 export const routes = {
   home: { fr: '', ar: '', en: '' },
+  services: { fr: 'services', ar: 'services', en: 'services' },
+  shop: { fr: 'boutique', ar: 'shop', en: 'shop' },
+  batteries: { fr: 'batteries-sur-mesure', ar: 'custom-batteries', en: 'custom-battery-packs' },
+  about: { fr: 'a-propos', ar: 'about', en: 'about' },
+  contact: { fr: 'contact', ar: 'contact', en: 'contact' },
 } satisfies Record<string, Record<Lang, string>>;
 export type RouteKey = keyof typeof routes;
 

@@ -1,0 +1,13 @@
+---
+// Stand-in for pages that are not built yet, so menu links never break.
+import { type Lang, type RouteKey, t } from '../i18n';
+interface Props { lang: Lang; route: RouteKey }
+const { lang, route } = Astro.props;
+---
+<section class="section">
+  <div class="container">
+    <h1>{t(lang, `nav.${route}`)}</h1>
+    <p>{t(lang, 'placeholder.soon')}</p>
+    <div class="photo-placeholder" style="max-width: 28rem">{t(lang, 'placeholder.photo')}</div>
+  </div>
+</section>

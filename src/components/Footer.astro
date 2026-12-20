@@ -1,0 +1,63 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../site.config';
+import { type Lang, type RouteKey, t, pathFor } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const pages: RouteKey[] = ['services', 'shop', 'batteries', 'about', 'contact'];
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container cols">
+    <div>
+      <a class="brand" href={pathFor('home', lang)}>
+        <img src="/logo-badge.webp" alt="E-Ride Lab" width="72" height="72" loading="lazy" />
+      </a>
+      <p>{t(lang, 'footer.tagline')}</p>
+    </div>
+    <div>
+      <h2>{t(lang, 'footer.contact')}</h2>
+      <ul>
+        <li><Icon name="whatsapp" size={18} /><a class="ltr" href={`https://wa.me/${site.whatsapp}`}>{site.phoneDisplay}</a></li>
+        <li><Icon name="phone" size={18} /><a class="ltr" href={`tel:+${site.whatsapp}`}>{site.phoneDisplay}</a></li>
+        <li><Icon name="mail" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><Icon name="map-pin" size={18} /><span>{site.address ?? t(lang, 'footer.address.tbc')}</span></li>
+        <li><Icon name="clock" size={18} /><span>{site.hours ?? t(lang, 'footer.hours.tbc')}</span></li>
+      </ul>
+    </div>
+    <div>
+      <h2>{t(lang, 'footer.pages')}</h2>
+      <ul>
+        {pages.map((r) => <li><a href={pathFor(r, lang)}>{t(lang, `nav.${r}`)}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2>{t(lang, 'footer.follow')}</h2>
+      <div class="social">
+        <a href={site.instagram} rel="noopener" target="_blank"><Icon name="instagram" label="Instagram" /></a>
+        <a href={site.facebook} rel="noopener" target="_blank"><Icon name="facebook" label="Facebook" /></a>
+      </div>
+    </div>
+  </div>
+  <div class="container legal">
+    <p>© {year} {site.legalName}. {t(lang, 'footer.rights')}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--ink); color: #cfcfc9; padding-block: var(--space-5) var(--space-3); font-size: 0.95rem; }
+  .cols { display: grid; gap: var(--space-4); }
+  @media (min-width: 48rem) { .cols { grid-template-columns: 1.4fr 1.4fr 1fr 1fr; } }
+  h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-on-dark); margin-block-end: var(--space-2); }
+  :lang(ar) h2 { letter-spacing: 0; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  li { display: flex; align-items: center; gap: 0.6rem; }
+  li :global(svg) { color: var(--gold); flex: none; }
+  a { color: #e8e8e4; text-decoration: none; }
+  a:hover { color: var(--gold-on-dark); }
+  .brand img { border-radius: 50%; background: #fff; margin-block-end: var(--space-2); }
+  .social { display: flex; gap: var(--space-1); }
+  .social a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid #3a3a40; border-radius: 50%; }
+  .legal { border-block-start: 1px solid #2a2a30; margin-block-start: var(--space-4); padding-block-start: var(--space-3); font-size: 0.85rem; color: #8d8d94; }
+  .legal p { margin: 0; }
+</style>

@@ -1,0 +1,25 @@
+---
+// Floating WhatsApp button, bottom corner (bottom-left on Arabic pages).
+import Icon from './Icon.astro';
+import { type Lang, t, whatsappLink } from '../i18n';
+interface Props { lang: Lang; message?: string }
+const { lang, message = t(lang, 'wa.default') } = Astro.props;
+---
+<a class="wa-float" href={whatsappLink(message)} aria-label={t(lang, 'cta.whatsapp.float')}>
+  <Icon name="whatsapp" size={30} />
+  <span>{t(lang, 'cta.whatsapp.short')}</span>
+</a>
+
+<style>
+  .wa-float {
+    position: fixed; z-index: 60;
+    inset-inline-end: 1rem; inset-block-end: calc(1rem + env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.7rem 1.1rem 0.7rem 0.9rem;
+    background: var(--whatsapp); color: var(--ink);
+    border-radius: 999px; font-weight: 700; text-decoration: none;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+  }
+  .wa-float:hover { background: #1fbd59; color: var(--ink); }
+  @media (max-width: 30rem) { .wa-float span { display: none; } .wa-float { padding: 0.85rem; } }
+</style>
