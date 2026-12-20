@@ -1,15 +1,134 @@
 ---
-// Temporary home content (steps 1–2). The full home page arrives in step 3.
+// Home page: hero, trust strip, services, why us, steps, scooters, location, final CTA.
 import Icon from '../components/Icon.astro';
-import { type Lang, t, whatsappLink } from '../i18n';
+import { type Lang, type RouteKey, t, pathFor, whatsappLink } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+
+const services: { key: string; icon: 'wrench' | 'battery-check' | 'battery-pack' | 'bag'; route: RouteKey }[] = [
+  { key: 'repair', icon: 'wrench', route: 'services' },
+  { key: 'battery', icon: 'battery-check', route: 'services' },
+  { key: 'packs', icon: 'battery-pack', route: 'batteries' },
+  { key: 'shop', icon: 'bag', route: 'shop' },
+];
+const why = [
+  { n: 1, icon: 'zap' },
+  { n: 2, icon: 'battery-check' },
+  { n: 3, icon: 'shield' },
+  { n: 4, icon: 'whatsapp' },
+] as const;
+// Featured scooters. Prices and stock come from the product sheet in step 5.
+const scooters = ['Xiaomi Electric Scooter 4 Pro', 'Segway-Ninebot Max G30', 'KuKirin G2 Pro'];
 ---
-<section class="hero section--dark">
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <p class="eyebrow"><Icon name="zap" size={16} />{t(lang, 'home.eyebrow')}</p>
+      <h1>{t(lang, 'home.headline')}</h1>
+      <p class="sub">{t(lang, 'home.sub')}</p>
+      <div class="actions">
+        <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.default'))}>
+          <Icon name="whatsapp" />{t(lang, 'cta.whatsapp')}
+        </a>
+        <a class="btn btn--outline" href={pathFor('contact', lang)}>{t(lang, 'home.cta.quote')}</a>
+      </div>
+    </div>
+    <div class="photo-placeholder hero-photo">{t(lang, 'placeholder.photo')} – atelier / workshop</div>
+  </div>
+  <ul class="container trust" role="list">
+    {[1, 2, 3, 4].map((n) => <li><Icon name="zap" size={14} />{t(lang, `home.trust.${n}`)}</li>)}
+  </ul>
+</section>
+
+<section class="section">
   <div class="container">
-    <p class="eyebrow"><Icon name="zap" size={16} />{t(lang, 'status.building')}</p>
-    <h1>{t(lang, 'home.headline')}</h1>
-    <p class="sub">{t(lang, 'home.sub')}</p>
+    <p class="eyebrow">{t(lang, 'home.services.eyebrow')}</p>
+    <h2>{t(lang, 'home.services.title')}</h2>
+    <div class="grid grid--4 services">
+      {services.map((s) => (
+        <a class="card service" href={pathFor(s.route, lang)}>
+          <span class="icon-badge"><Icon name={s.icon} size={28} /></span>
+          <h3>{t(lang, `svc.${s.key}.title`)}</h3>
+          <p>{t(lang, `svc.${s.key}.text`)}</p>
+          <span class="more">{t(lang, 'svc.more')} <span aria-hidden="true" class="arrow">→</span></span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container">
+    <p class="eyebrow">{t(lang, 'home.why.eyebrow')}</p>
+    <h2>{t(lang, 'home.why.title')}</h2>
+    <div class="grid grid--2 why">
+      {why.map((w) => (
+        <div class="why-item">
+          <span class="icon-badge dark"><Icon name={w.icon} size={24} /></span>
+          <div>
+            <h3>{t(lang, `why.${w.n}.title`)}</h3>
+            <p>{t(lang, `why.${w.n}.text`)}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">{t(lang, 'home.steps.eyebrow')}</p>
+    <h2>{t(lang, 'home.steps.title')}</h2>
+    <ol class="grid grid--3 steps" role="list">
+      {[1, 2, 3].map((n) => (
+        <li class="step">
+          <span class="num">{n}</span>
+          <h3>{t(lang, `step.${n}.title`)}</h3>
+          <p>{t(lang, `step.${n}.text`)}</p>
+        </li>
+      ))}
+    </ol>
+    <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.quote'))}>
+      <Icon name="whatsapp" />{t(lang, 'cta.whatsapp')}
+    </a>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <p class="eyebrow">{t(lang, 'home.scooters.eyebrow')}</p>
+    <h2>{t(lang, 'home.scooters.title')}</h2>
+    <div class="grid grid--3">
+      {scooters.map((name) => (
+        <article class="card scooter">
+          <div class="photo-placeholder">{t(lang, 'placeholder.photo')}</div>
+          <h3 class="ltr">{name}</h3>
+          <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.scooter').replace('{name}', name))}>
+            <Icon name="whatsapp" />{t(lang, 'home.scooters.ask')}
+          </a>
+        </article>
+      ))}
+    </div>
+    <p class="center"><a href={pathFor('shop', lang)}>{t(lang, 'home.scooters.all')} <span aria-hidden="true" class="arrow">→</span></a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container visit">
+    <div>
+      <p class="eyebrow"><Icon name="map-pin" size={16} />{t(lang, 'home.visit.eyebrow')}</p>
+      <h2>{t(lang, 'home.visit.title')}</h2>
+      <p>{t(lang, 'home.visit.text')}</p>
+      <a class="btn btn--outline" href={pathFor('contact', lang)}>{t(lang, 'home.visit.cta')}</a>
+    </div>
+    <div class="photo-placeholder">{t(lang, 'placeholder.photo')} – Google Maps</div>
+  </div>
+</section>
+
+<section class="final section--dark">
+  <div class="container">
+    <h2>{t(lang, 'home.final.title')}</h2>
+    <p>{t(lang, 'home.final.text')}</p>
     <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.default'))}>
       <Icon name="whatsapp" />{t(lang, 'cta.whatsapp')}
     </a>
@@ -17,7 +136,57 @@ const { lang } = Astro.props;
 </section>
 
 <style>
-  .hero { padding-block: var(--space-5); background: radial-gradient(circle at 85% 20%, rgb(201 162 39 / 0.18), transparent 45%), var(--ink); }
-  .hero h1 { max-width: 20ch; color: #fff; }
-  .sub { max-width: 40rem; font-size: var(--step-1); color: #d6d6d0; margin-block-end: var(--space-3); }
+  .hero {
+    background: radial-gradient(circle at 85% 15%, rgb(201 162 39 / 0.2), transparent 45%), var(--ink);
+    color: #f2f2f0;
+    padding-block: var(--space-4) var(--space-3);
+  }
+  .hero-grid { display: grid; gap: var(--space-4); align-items: center; }
+  @media (min-width: 64rem) { .hero-grid { grid-template-columns: 1.25fr 1fr; padding-block: var(--space-4); } }
+  .hero .eyebrow { color: var(--gold-on-dark); }
+  .hero h1 { color: #fff; max-width: 20ch; }
+  .sub { max-width: 38rem; font-size: var(--step-1); color: #d6d6d0; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+  .hero .btn--outline { color: #f2f2f0; }
+  .hero-photo { display: none; }
+  @media (min-width: 64rem) { .hero-photo { display: grid; } }
+  .hero-photo { background: repeating-linear-gradient(45deg, #1c1c21, #1c1c21 12px, #22222a 12px, #22222a 24px); border-color: #3a3a40; color: #8d8d94; }
+  .trust {
+    list-style: none; margin-block: var(--space-4) 0; padding-block-start: var(--space-3);
+    display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3);
+    border-block-start: 1px solid #2a2a30; font-size: var(--step--1); color: #cfcfc9;
+  }
+  .trust li { display: flex; align-items: center; gap: 0.4rem; }
+  .trust :global(svg) { color: var(--gold); }
+
+  .services { margin-block-start: var(--space-3); }
+  .service { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); transition: border-color 0.15s, transform 0.15s; }
+  .service:hover { border-color: var(--gold); transform: translateY(-2px); color: var(--ink); }
+  .service p { color: var(--ink-soft); flex: 1; }
+  .more { color: var(--gold-text); font-weight: 600; }
+  .icon-badge { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 0.9rem; background: #faf5e4; color: var(--gold-text); margin-block-end: var(--space-2); flex: none; }
+  .icon-badge.dark { background: rgb(201 162 39 / 0.14); color: var(--gold-on-dark); margin: 0; }
+  :dir(rtl) .arrow { display: inline-block; transform: scaleX(-1); }
+
+  .why { margin-block-start: var(--space-3); gap: var(--space-4); }
+  .why-item { display: flex; gap: var(--space-2); align-items: flex-start; }
+  .why-item h3 { color: #fff; margin-block-end: 0.35rem; }
+  .why-item p { color: #cfcfc9; margin: 0; }
+
+  .steps { list-style: none; padding: 0; margin: var(--space-3) 0 var(--space-4); }
+  .step { position: relative; padding-block-start: var(--space-1); }
+  .num { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 2px solid var(--gold); color: var(--gold-text); font-weight: 800; margin-block-end: var(--space-2); font-family: var(--font-head); }
+  .step p { color: var(--ink-soft); }
+
+  .scooter { display: flex; flex-direction: column; gap: var(--space-2); }
+  .scooter h3 { margin: 0; }
+  .scooter :global(.photo-placeholder) { aspect-ratio: 1; }
+  .center { text-align: center; margin-block-start: var(--space-3); font-weight: 600; }
+
+  .visit { display: grid; gap: var(--space-4); align-items: center; }
+  @media (min-width: 48rem) { .visit { grid-template-columns: 1fr 1fr; } }
+
+  .final { padding-block: var(--space-5); text-align: center; background: linear-gradient(180deg, var(--ink), #16140c); }
+  .final h2 { color: #fff; }
+  .final p { color: #cfcfc9; font-size: var(--step-1); }
 </style>
