@@ -1,0 +1,35 @@
+---
+// Shared page shell: language, text direction, SEO tags and hreflang links.
+import { type Lang, type RouteKey, dir, pathFor, languages } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  title: string;
+  description: string;
+}
+const { lang, route, title, description } = Astro.props;
+const canonical = new URL(pathFor(route, lang), Astro.site);
+const alternates = (Object.keys(languages) as Lang[]).map((l) => ({
+  lang: l,
+  href: new URL(pathFor(route, l), Astro.site).href,
+}));
+---
+<!doctype html>
+<html lang={lang} dir={dir(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(pathFor(route, 'fr'), Astro.site).href} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0E0E10" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
