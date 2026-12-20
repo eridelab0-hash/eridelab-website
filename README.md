@@ -59,3 +59,23 @@ npm run dev
 Open http://localhost:4321 in your browser. Changes you save appear immediately. To see it on your phone (same Wi-Fi), open the "Network" address that the command prints. Press `Ctrl+C` to stop.
 
 `npm run build` creates the final site in `dist/`. Cloudflare Pages runs this automatically on every change pushed to GitHub.
+
+## Edit products (Google Sheet)
+
+Products come from the Google Sheet **"E-Ride Lab – Produits du site"** in the eridelab0@gmail.com Google Drive.
+Edit it like any spreadsheet. Within about an hour the site updates by itself (a GitHub Action copies the
+sheet and Cloudflare rebuilds). To update right away: GitHub > Actions > "Sync products from Google Sheet" > Run workflow.
+
+| Column | What to put |
+|---|---|
+| id | Short unique name, lowercase with dashes (becomes the page address). Don't change it once published. |
+| category | scooter, battery, cell, bms, charger, controller, tyre, brake, display, cable, accessory |
+| brand | Xiaomi, Segway-Ninebot, KuKirin, Universel… |
+| name_fr / name_ar / name_en | Product name. Arabic and English can stay empty (French is used). |
+| price_tnd | Number only, e.g. 1899. Empty = "Prix sur demande". |
+| stock | in_stock / low / on_order / out (French also works: en stock, stock faible, sur commande, rupture) |
+| photo | A Google Drive share link (file shared "anyone with the link") or an image URL. Empty = placeholder. |
+| short_fr / short_ar / short_en | One-line description. |
+| featured | oui = shown on the home page. |
+
+Keep the header row (row 1) exactly as it is. Deleting a row removes the product.
