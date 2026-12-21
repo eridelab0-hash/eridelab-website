@@ -19,7 +19,9 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: main
 
       - name: Download the sheet
         run: |
@@ -43,4 +45,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data/products.csv
           git commit -m "Update products from Google Sheet"
-          git push
+          # Someone may have pushed while this ran: replay on top of the latest main.
+          git pull --rebase origin main
+          git push origin HEAD:main
