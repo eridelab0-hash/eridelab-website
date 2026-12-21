@@ -1,0 +1,27 @@
+/* Shared blocks for the inner pages. Imported by src/views/{Services,Batteries,About,Contact}.astro */
+.icon-badge { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 0.9rem; background: #faf5e4; color: var(--gold-text); margin-block-end: var(--space-2); flex: none; }
+.section--dark .icon-badge { background: rgb(201 162 39 / 0.14); color: var(--gold-on-dark); }
+.cards { margin-block-start: var(--space-3); }
+.card p { color: var(--ink-soft); }
+.card .wa-link { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: #128c4a; text-decoration: none; margin-block-start: auto; }
+.card .wa-link:hover { text-decoration: underline; }
+.card.flex { display: flex; flex-direction: column; }
+.card.flex p { flex: 1; }
+.steps { list-style: none; padding: 0; margin: var(--space-3) 0 var(--space-4); }
+.step-num { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 2px solid var(--gold); color: var(--gold-text); font-weight: 800; margin-block-end: var(--space-2); font-family: var(--font-head); }
+.steps p { color: var(--ink-soft); }
+.split { display: grid; gap: var(--space-4); align-items: start; }
+.split > * { min-width: 0; }
+@media (min-width: 48rem) { .split { grid-template-columns: 1fr 1fr; } }
+.checklist { list-style: none; padding: 0; margin: var(--space-2) 0; display: grid; gap: 0.6rem; }
+.checklist li { display: flex; gap: 0.6rem; align-items: flex-start; }
+.checklist li::before { content: ""; flex: none; width: 1.1rem; height: 1.1rem; margin-block-start: 0.25rem; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e0e10' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 70% no-repeat; }
+.note { font-size: var(--step--1); color: var(--ink-soft); }
+.section--dark .note, .section--dark p { color: #cfcfc9; }
+.section--dark h3 { color: #fff; }
+.band { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
+.band h2 { margin: 0 0 0.4rem; }
+.band p { margin: 0; color: var(--ink-soft); }
+.final-cta { padding-block: var(--space-5); text-align: center; background: linear-gradient(180deg, var(--ink), #16140c); }
+.final-cta h2 { color: #fff; }
+.final-cta p { color: #cfcfc9; font-size: var(--step-1); }

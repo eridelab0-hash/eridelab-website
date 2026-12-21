@@ -1,0 +1,55 @@
+---
+// Repair workshop page. Text: keys "services.*" in src/i18n/*.json. Each card has its own WhatsApp message.
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import { type Lang, t, pathFor, whatsappLink } from '../i18n';
+import '../styles/pages.css';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const items = [
+  { n: 1, icon: 'zap' }, { n: 2, icon: 'battery-check' }, { n: 3, icon: 'scooter' },
+  { n: 4, icon: 'wrench' }, { n: 5, icon: 'shield' }, { n: 6, icon: 'wrench' },
+] as const;
+---
+<PageHero lang={lang} eyebrow={t(lang, 'services.eyebrow')} title={t(lang, 'services.title')} lead={t(lang, 'services.lead')}
+  waMessage={t(lang, 'wa.repair')} waLabel={t(lang, 'cta.quote')} />
+
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">{t(lang, 'services.list.eyebrow')}</p>
+    <h2>{t(lang, 'services.list.title')}</h2>
+    <p class="note">{t(lang, 'services.brands')}</p>
+    <div class="grid grid--3 cards">
+      {items.map((s) => (
+        <div class="card flex">
+          <span class="icon-badge"><Icon name={s.icon} size={26} /></span>
+          <h3>{t(lang, `services.${s.n}.title`)}</h3>
+          <p>{t(lang, `services.${s.n}.text`)}</p>
+          <a class="wa-link" href={whatsappLink(t(lang, `services.${s.n}.wa`))}><Icon name="whatsapp" size={18} />{t(lang, 'cta.quote')}</a>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <h2>{t(lang, 'page.how')}</h2>
+    <ol class="grid grid--3 steps" role="list">
+      {[1, 2, 3].map((n) => (
+        <li><span class="step-num">{n}</span><h3>{t(lang, `services.step.${n}.title`)}</h3><p>{t(lang, `services.step.${n}.text`)}</p></li>
+      ))}
+    </ol>
+    <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.repair'))}><Icon name="whatsapp" />{t(lang, 'cta.quote')}</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container band card">
+    <div>
+      <h2>{t(lang, 'services.parts.title')}</h2>
+      <p>{t(lang, 'services.parts.text')}</p>
+    </div>
+    <a class="btn btn--gold" href={pathFor('shop', lang)}><Icon name="bag" />{t(lang, 'cta.shop.parts')}</a>
+  </div>
+</section>

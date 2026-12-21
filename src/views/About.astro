@@ -1,0 +1,58 @@
+---
+// About page. Text: keys "about.*" in src/i18n/*.json.
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import { type Lang, t, pathFor, whatsappLink } from '../i18n';
+import '../styles/pages.css';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const values = [{ n: 1, icon: 'shield' }, { n: 2, icon: 'whatsapp' }, { n: 3, icon: 'battery-check' }, { n: 4, icon: 'truck' }] as const;
+---
+<PageHero lang={lang} eyebrow={t(lang, 'about.eyebrow')} title={t(lang, 'about.title')} lead={t(lang, 'about.lead')}>
+  <a class="btn btn--gold" href={pathFor('shop', lang)}><Icon name="bag" />{t(lang, 'home.cta.shop')}</a>
+</PageHero>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <h2>{t(lang, 'about.story.title')}</h2>
+      <p>{t(lang, 'about.story.p1')}</p>
+      <p>{t(lang, 'about.story.p2')}</p>
+      <p>{t(lang, 'about.story.p3')}</p>
+    </div>
+    <div class="photo-placeholder">{t(lang, 'placeholder.photo')} – store</div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <p class="eyebrow">{t(lang, 'about.values.eyebrow')}</p>
+    <h2>{t(lang, 'about.values.title')}</h2>
+    <div class="grid grid--4 cards">
+      {values.map((v) => (
+        <div class="card">
+          <span class="icon-badge"><Icon name={v.icon} size={24} /></span>
+          <h3>{t(lang, `about.value.${v.n}.title`)}</h3>
+          <p>{t(lang, `about.value.${v.n}.text`)}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>{t(lang, 'about.photos.title')}</h2>
+    <div class="grid grid--3 cards">
+      {['store', 'atelier', 'batteries'].map((x) => <div class="photo-placeholder">{t(lang, 'placeholder.photo')} – {x}</div>)}
+    </div>
+  </div>
+</section>
+
+<section class="final-cta section--dark">
+  <div class="container">
+    <h2>{t(lang, 'home.final.title')}</h2>
+    <p>{t(lang, 'home.final.text')}</p>
+    <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.default'))}><Icon name="whatsapp" />{t(lang, 'cta.whatsapp')}</a>
+  </div>
+</section>

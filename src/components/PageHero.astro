@@ -1,0 +1,32 @@
+---
+// Dark title band used at the top of inner pages (Services, Batteries, About, Contact).
+import Icon from './Icon.astro';
+import { type Lang, t, whatsappLink } from '../i18n';
+interface Props { lang: Lang; eyebrow: string; title: string; lead: string; waMessage?: string; waLabel?: string }
+const { lang, eyebrow, title, lead, waMessage, waLabel } = Astro.props;
+---
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    <p class="lead">{lead}</p>
+    <div class="actions">
+      {waMessage && (
+        <a class="btn btn--whatsapp" href={whatsappLink(waMessage)}><Icon name="whatsapp" />{waLabel ?? t(lang, 'cta.whatsapp')}</a>
+      )}
+      <slot />
+    </div>
+  </div>
+</section>
+<style>
+  .page-hero {
+    background: radial-gradient(circle at 85% 10%, rgb(201 162 39 / 0.18), transparent 45%), var(--ink);
+    color: #f2f2f0; padding-block: var(--space-4);
+  }
+  .page-hero .eyebrow { color: var(--gold-on-dark); }
+  h1 { color: #fff; max-width: 24ch; }
+  .lead { max-width: 44rem; font-size: var(--step-1); color: #d6d6d0; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+  .actions:empty { display: none; }
+  .page-hero :global(.btn--outline) { color: #f2f2f0; border-color: #5a5a60; }
+</style>

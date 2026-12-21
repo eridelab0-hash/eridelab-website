@@ -8,6 +8,10 @@ import Home from '../views/Home.astro';
 import Shop from '../views/Shop.astro';
 import ProductView from '../views/Product.astro';
 import Placeholder from '../views/Placeholder.astro';
+import Services from '../views/Services.astro';
+import Batteries from '../views/Batteries.astro';
+import About from '../views/About.astro';
+import Contact from '../views/Contact.astro';
 import { type Lang, type RouteKey, routes, languages, pathFor, productPath, t } from '../i18n';
 import { type Product, getProducts, formatPrice } from '../data/products';
 import { site } from '../site.config';
@@ -25,13 +29,15 @@ export async function getStaticPaths() {
 }
 
 const { lang, route, product } = Astro.props as { lang: Lang; route: RouteKey; product?: Product };
-const views: Partial<Record<RouteKey, any>> = { home: Home, shop: Shop };
+const views: Partial<Record<RouteKey, any>> = { home: Home, shop: Shop, services: Services, batteries: Batteries, about: About, contact: Contact };
 const View = views[route] ?? Placeholder;
 const meta = (key: string, fallback: string) => {
   const v = t(lang, key);
   return v === key ? fallback : v;
 };
 
+// Floating WhatsApp button message per page (default message elsewhere).
+const pageWa: Partial<Record<RouteKey, string>> = { services: t(lang, 'wa.repair'), batteries: t(lang, 'wa.pack') };
 let title = meta(`meta.${route}.title`, site.name);
 let description = meta(`meta.${route}.description`, t(lang, 'meta.home.description'));
 let paths: Record<Lang, string> | undefined;
@@ -58,7 +64,7 @@ if (product) {
 }
 ---
 <Base lang={lang} route={route} title={title} description={description} paths={paths} image={product?.photo ?? undefined}
-  whatsappMessage={product ? t(lang, 'wa.order').replace('{name}', product.name[lang]).replace('{price}', '') : undefined}>
+  whatsappMessage={product ? t(lang, 'wa.order').replace('{name}', product.name[lang]).replace('{price}', '') : pageWa[route]}>
   {jsonLd && <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   {product ? <ProductView lang={lang} product={product} /> : <View lang={lang} route={route} />}
 </Base>

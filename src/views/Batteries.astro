@@ -1,0 +1,78 @@
+---
+// Custom battery packs page. Text: keys "packs.*" in src/i18n/*.json.
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import { type Lang, t, whatsappLink } from '../i18n';
+import '../styles/pages.css';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const uses = [{ n: 1, icon: 'scooter' }, { n: 2, icon: 'battery-check' }, { n: 3, icon: 'zap' }, { n: 4, icon: 'battery-pack' }] as const;
+const wa = whatsappLink(t(lang, 'wa.pack'));
+---
+<PageHero lang={lang} eyebrow={t(lang, 'packs.eyebrow')} title={t(lang, 'packs.title')} lead={t(lang, 'packs.lead')}
+  waMessage={t(lang, 'wa.pack')} waLabel={t(lang, 'cta.quote')} />
+
+<section class="section">
+  <div class="container">
+    <p class="eyebrow">{t(lang, 'packs.uses.eyebrow')}</p>
+    <h2>{t(lang, 'packs.uses.title')}</h2>
+    <div class="grid grid--4 cards">
+      {uses.map((u) => (
+        <div class="card">
+          <span class="icon-badge"><Icon name={u.icon} size={26} /></span>
+          <h3>{t(lang, `packs.use.${u.n}.title`)}</h3>
+          <p>{t(lang, `packs.use.${u.n}.text`)}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <p class="eyebrow">{t(lang, 'packs.chem.eyebrow')}</p>
+    <h2>{t(lang, 'packs.chem.title')}</h2>
+    <div class="grid grid--2 cards">
+      {['liion', 'lfp'].map((c) => (
+        <div class="card"><h3>{t(lang, `packs.chem.${c}.title`)}</h3><p>{t(lang, `packs.chem.${c}.text`)}</p></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">{t(lang, 'packs.need.eyebrow')}</p>
+      <h2>{t(lang, 'packs.need.title')}</h2>
+      <ul class="checklist">{[1, 2, 3, 4, 5].map((n) => <li>{t(lang, `packs.need.${n}`)}</li>)}</ul>
+      <p class="note">{t(lang, 'packs.need.help')}</p>
+      <a class="btn btn--whatsapp" href={wa}><Icon name="whatsapp" />{t(lang, 'cta.quote')}</a>
+    </div>
+    <div class="photo-placeholder">{t(lang, 'placeholder.photo')} – packs</div>
+  </div>
+</section>
+
+<section class="section section--dark">
+  <div class="container">
+    <p class="eyebrow">{t(lang, 'packs.quality.eyebrow')}</p>
+    <h2>{t(lang, 'packs.quality.title')}</h2>
+    <div class="grid grid--2 cards">
+      {[1, 2, 3, 4].map((n) => (
+        <div><span class="icon-badge"><Icon name="shield" size={24} /></span><h3>{t(lang, `packs.quality.${n}.title`)}</h3><p>{t(lang, `packs.quality.${n}.text`)}</p></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container">
+    <h2>{t(lang, 'page.how')}</h2>
+    <ol class="grid grid--3 steps" role="list">
+      {[1, 2, 3].map((n) => (
+        <li><span class="step-num">{n}</span><h3>{t(lang, `packs.step.${n}.title`)}</h3><p>{t(lang, `packs.step.${n}.text`)}</p></li>
+      ))}
+    </ol>
+    <p class="note"><Icon name="truck" size={16} /> {t(lang, 'page.delivery.line')}</p>
+  </div>
+</section>

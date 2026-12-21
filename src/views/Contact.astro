@@ -1,0 +1,80 @@
+---
+// Contact page. Text: keys "contact.*". Address and hours come from src/site.config.ts (empty = "coming soon").
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import { type Lang, t, whatsappLink } from '../i18n';
+import { site } from '../site.config';
+import '../styles/pages.css';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tel = `tel:+${site.whatsapp}`;
+---
+<PageHero lang={lang} eyebrow={t(lang, 'contact.eyebrow')} title={t(lang, 'contact.title')} lead={t(lang, 'contact.lead')}
+  waMessage={t(lang, 'wa.default')} />
+
+<section class="section">
+  <div class="container grid grid--4 cards">
+    <div class="card flex">
+      <span class="icon-badge"><Icon name="whatsapp" size={26} /></span>
+      <h2 class="h3">{t(lang, 'contact.whatsapp.title')}</h2>
+      <p><span class="ltr">{site.phoneDisplay}</span><br />{t(lang, 'contact.whatsapp.text')}</p>
+      <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.default'))}><Icon name="whatsapp" />{t(lang, 'cta.whatsapp.short')}</a>
+    </div>
+    <div class="card flex">
+      <span class="icon-badge"><Icon name="phone" size={26} /></span>
+      <h2 class="h3">{t(lang, 'contact.phone.title')}</h2>
+      <p class="ltr">{site.phoneDisplay}</p>
+      <a class="btn btn--outline" href={tel}><Icon name="phone" />{t(lang, 'cta.call')}</a>
+    </div>
+    <div class="card flex">
+      <span class="icon-badge"><Icon name="mail" size={26} /></span>
+      <h2 class="h3">{t(lang, 'contact.email.title')}</h2>
+      <p class="ltr break">{site.email}</p>
+      <a class="btn btn--outline" href={`mailto:${site.email}`}><Icon name="mail" />{t(lang, 'contact.email.title')}</a>
+    </div>
+    <div class="card flex">
+      <span class="icon-badge"><Icon name="instagram" size={26} /></span>
+      <h2 class="h3">{t(lang, 'contact.social.title')}</h2>
+      <p>{t(lang, 'contact.social.text')}</p>
+      <div class="socials">
+        <a class="btn btn--outline" href={site.instagram} rel="noopener"><Icon name="instagram" />Instagram</a>
+        <a class="btn btn--outline" href={site.facebook} rel="noopener"><Icon name="facebook" />Facebook</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="container split">
+    <div>
+      <h2>{t(lang, 'contact.visit.title')}</h2>
+      <dl class="info">
+        <dt><Icon name="map-pin" size={18} />{t(lang, 'contact.address')}</dt>
+        <dd>{site.address ?? t(lang, 'footer.address.tbc')}</dd>
+        <dt><Icon name="clock" size={18} />{t(lang, 'contact.hours')}</dt>
+        <dd>{site.hours ?? t(lang, 'footer.hours.tbc')}</dd>
+      </dl>
+      <p class="note">{t(lang, 'contact.visit.note')}</p>
+      <div class="card delivery">
+        <h3><Icon name="truck" size={20} /> {t(lang, 'contact.delivery.title')}</h3>
+        <p>{t(lang, 'contact.delivery.text')}</p>
+      </div>
+    </div>
+    <div class="photo-placeholder map">{t(lang, 'placeholder.photo')} – Google Maps</div>
+  </div>
+</section>
+
+<style>
+  .h3 { font-size: var(--step-1); }
+  .card .btn { align-self: flex-start; }
+  .socials { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .break { overflow-wrap: anywhere; }
+  .info { display: grid; gap: 0.3rem; margin: var(--space-2) 0; }
+  .info dt { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; margin-block-start: var(--space-1); }
+  .info dt :global(svg) { color: var(--gold-text); }
+  .info dd { margin: 0; padding-inline-start: 1.6rem; }
+  .delivery { margin-block-start: var(--space-3); }
+  .delivery h3 { display: flex; align-items: center; gap: 0.4rem; }
+  .delivery p { margin: 0; }
+  .map { aspect-ratio: auto; min-height: 18rem; }
+</style>
