@@ -2,6 +2,7 @@
 // Contact page. Text: keys "contact.*". Address and hours come from src/site.config.ts (empty = "coming soon").
 import Icon from '../components/Icon.astro';
 import PageHero from '../components/PageHero.astro';
+import QuoteForm from '../components/QuoteForm.astro';
 import { type Lang, t, whatsappLink } from '../i18n';
 import { site } from '../site.config';
 import '../styles/pages.css';
@@ -43,6 +44,8 @@ const tel = `tel:+${site.whatsapp}`;
     </div>
   </div>
 </section>
+
+<QuoteForm lang={lang} type="other" />
 
 <section class="section section--alt">
   <div class="container split">

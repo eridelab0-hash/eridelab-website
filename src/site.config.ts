@@ -12,5 +12,8 @@ export const site = {
   // Google Sheet published as CSV (File > Share > Publish to web > CSV). Empty = use src/data/products.csv.
   productsCsvUrl:
     'https://docs.google.com/spreadsheets/d/e/2PACX-1vSxSxPD2SSoqcxuTY-q1p3gPSZ1NjZeNTsR3Rg4glfYT4yWo9ov6ejjItX_uiwwW45hUsWUdemX7zHN/pub?gid=0&single=true&output=csv' as string,
+  // Google Apps Script web app that receives the quote forms (see google-apps-script/README.md).
+  // Empty = forms open WhatsApp with the filled-in summary instead.
+  formsUrl: '' as string,
   facebook: 'https://www.facebook.com/profile.php?id=61597855550905',
 };

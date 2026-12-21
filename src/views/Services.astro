@@ -2,6 +2,7 @@
 // Repair workshop page. Text: keys "services.*" in src/i18n/*.json. Each card has its own WhatsApp message.
 import Icon from '../components/Icon.astro';
 import PageHero from '../components/PageHero.astro';
+import QuoteForm from '../components/QuoteForm.astro';
 import { type Lang, t, pathFor, whatsappLink } from '../i18n';
 import '../styles/pages.css';
 interface Props { lang: Lang }
@@ -43,6 +44,8 @@ const items = [
     <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.repair'))}><Icon name="whatsapp" />{t(lang, 'cta.quote')}</a>
   </div>
 </section>
+
+<QuoteForm lang={lang} type="repair" />
 
 <section class="section">
   <div class="container band card">
