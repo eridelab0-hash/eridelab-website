@@ -6,7 +6,7 @@ import { type Lang, t, whatsappLink } from '../i18n';
 import '../styles/pages.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const uses = [{ n: 1, icon: 'scooter' }, { n: 2, icon: 'battery-check' }, { n: 3, icon: 'zap' }, { n: 4, icon: 'battery-pack' }] as const;
+const uses = [{ n: 1, icon: 'scooter' }, { n: 2, icon: 'battery-check' }, { n: 4, icon: 'battery-pack' }] as const;
 const wa = whatsappLink(t(lang, 'wa.pack'));
 ---
 <PageHero lang={lang} eyebrow={t(lang, 'packs.eyebrow')} title={t(lang, 'packs.title')} lead={t(lang, 'packs.lead')}
@@ -16,25 +16,13 @@ const wa = whatsappLink(t(lang, 'wa.pack'));
   <div class="container">
     <p class="eyebrow">{t(lang, 'packs.uses.eyebrow')}</p>
     <h2>{t(lang, 'packs.uses.title')}</h2>
-    <div class="grid grid--4 cards">
+    <div class="grid grid--3 cards">
       {uses.map((u) => (
         <div class="card">
           <span class="icon-badge"><Icon name={u.icon} size={26} /></span>
           <h3>{t(lang, `packs.use.${u.n}.title`)}</h3>
           <p>{t(lang, `packs.use.${u.n}.text`)}</p>
         </div>
-      ))}
-    </div>
-  </div>
-</section>
-
-<section class="section section--alt">
-  <div class="container">
-    <p class="eyebrow">{t(lang, 'packs.chem.eyebrow')}</p>
-    <h2>{t(lang, 'packs.chem.title')}</h2>
-    <div class="grid grid--2 cards">
-      {['liion', 'lfp'].map((c) => (
-        <div class="card"><h3>{t(lang, `packs.chem.${c}.title`)}</h3><p>{t(lang, `packs.chem.${c}.text`)}</p></div>
       ))}
     </div>
   </div>
