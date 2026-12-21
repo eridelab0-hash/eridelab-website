@@ -31,10 +31,10 @@
   --surface-2: #f5f5f2;
   --line: #e4e2da;
   --gold: #c9a227;        /* accents, icons, lines on dark or white */
-  --gold-text: #8a6d0b;   /* gold text on white (passes WCAG AA) */
+  --gold-text: #7f640a;   /* gold text on white (passes WCAG AA) */
   --gold-on-dark: #e2c25a;
   --whatsapp: #25d366;
-  --ok: #1f8a4c;
+  --ok: #17703d;
   --warn: #b26a00;
   --muted: #6b6b73;
 

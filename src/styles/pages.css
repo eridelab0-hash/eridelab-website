@@ -3,7 +3,7 @@
 .section--dark .icon-badge { background: rgb(201 162 39 / 0.14); color: var(--gold-on-dark); }
 .cards { margin-block-start: var(--space-3); }
 .card p { color: var(--ink-soft); }
-.card .wa-link { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: #128c4a; text-decoration: none; margin-block-start: auto; }
+.card .wa-link { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: #0f7a3f; text-decoration: none; margin-block-start: auto; }
 .card .wa-link:hover { text-decoration: underline; }
 .card.flex { display: flex; flex-direction: column; }
 .card.flex p { flex: 1; }

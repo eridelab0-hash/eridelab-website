@@ -42,6 +42,26 @@ let title = meta(`meta.${route}.title`, site.name);
 let description = meta(`meta.${route}.description`, t(lang, 'meta.home.description'));
 let paths: Record<Lang, string> | undefined;
 let jsonLd: object | undefined;
+// Business card for Google (home and contact pages): name, phone, area served, social profiles.
+if (route === 'home' || route === 'contact') {
+  jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Store',
+    '@id': new URL('/#business', Astro.site).href,
+    name: site.name,
+    alternateName: site.legalName,
+    url: new URL(pathFor('home', lang), Astro.site).href,
+    logo: new URL('/logo-badge.png', Astro.site).href,
+    image: new URL('/logo-badge.png', Astro.site).href,
+    description: t(lang, 'meta.home.description'),
+    telephone: '+' + site.whatsapp,
+    email: site.email,
+    address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: 'TN', ...(site.address ? { streetAddress: site.address } : {}) },
+    areaServed: { '@type': 'Country', name: 'Tunisia' },
+    currenciesAccepted: 'TND',
+    sameAs: [site.instagram, site.facebook],
+  };
+}
 if (product) {
   const price = formatPrice(product.price, lang);
   title = `${product.name[lang]}${price ? ` – ${price}` : ''} | E-Ride Lab ${lang === 'ar' ? 'تونس' : 'Tunisie'}`;

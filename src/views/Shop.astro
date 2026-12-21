@@ -35,6 +35,7 @@ const brands = [...new Set(sorted.map((p) => p.brand).filter(Boolean))].sort();
     </div>
     <p class="count" aria-live="polite"><span data-count>{sorted.length}</span> {t(lang, 'shop.count')}</p>
 
+    <h2 class="visually-hidden">{t(lang, 'nav.shop')}</h2>
     <div class="grid products" data-grid>
       {sorted.map((p) => <ProductCard product={p} lang={lang} />)}
     </div>
