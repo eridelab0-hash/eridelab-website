@@ -2,16 +2,16 @@
 // Custom battery packs page. Text: keys "packs.*" in src/i18n/*.json.
 import Icon from '../components/Icon.astro';
 import PageHero from '../components/PageHero.astro';
+import QuoteActions from '../components/QuoteActions.astro';
 import QuoteForm from '../components/QuoteForm.astro';
-import { type Lang, t, whatsappLink } from '../i18n';
+import { type Lang, t } from '../i18n';
 import '../styles/pages.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const uses = [{ n: 1, icon: 'scooter' }, { n: 2, icon: 'battery-check' }, { n: 4, icon: 'battery-pack' }] as const;
-const wa = whatsappLink(t(lang, 'wa.pack'));
 ---
 <PageHero lang={lang} eyebrow={t(lang, 'packs.eyebrow')} title={t(lang, 'packs.title')} lead={t(lang, 'packs.lead')}
-  waMessage={t(lang, 'wa.pack')} waLabel={t(lang, 'cta.quote')} />
+  waMessage={t(lang, 'wa.pack')} quote />
 
 <section class="section">
   <div class="container">
@@ -36,7 +36,7 @@ const wa = whatsappLink(t(lang, 'wa.pack'));
       <h2>{t(lang, 'packs.need.title')}</h2>
       <ul class="checklist">{[1, 2, 3, 4, 5].map((n) => <li>{t(lang, `packs.need.${n}`)}</li>)}</ul>
       <p class="note">{t(lang, 'packs.need.help')}</p>
-      <a class="btn btn--whatsapp" href={wa}><Icon name="whatsapp" />{t(lang, 'cta.quote')}</a>
+      <QuoteActions lang={lang} waMessage={t(lang, 'wa.pack')} />
     </div>
     <div class="photo-placeholder">{t(lang, 'placeholder.photo')} – packs</div>
   </div>

@@ -70,6 +70,10 @@ Visitors add products to a basket (`/panier/`, `/ar/basket/`, `/en/basket/`), th
 - Every order goes to the "Demandes" sheet and by e-mail, through the same script as the quote forms, as "Commande WhatsApp" or "Commande sur le site". Orders placed on the site arrive only there, so check the sheet or the e-mails. If `formsUrl` is empty, only the WhatsApp button is shown.
 - Text: the `cart.*` keys in the language files.
 
+## Quote requests
+
+Every "Demander un devis" button offers two ways: the form on the site or WhatsApp (`src/components/QuoteActions.astro`). The form is on the Services, Batteries, Shop and Contact pages, and on the page of each product without a price, where the product name is already filled in. Requests go to the "Demandes" sheet and by e-mail. Text: the `cta.quote*` and `form.*` keys.
+
 ## Edit products (Google Sheet)
 
 Products come from the Google Sheet **"E-Ride Lab – Produits du site"** in the eridelab0@gmail.com Google Drive.

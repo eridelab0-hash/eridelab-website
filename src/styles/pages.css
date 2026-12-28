@@ -3,8 +3,6 @@
 .section--accent .icon-badge { background: #fff; }
 .cards { margin-block-start: var(--space-3); }
 .card p { color: var(--ink-soft); }
-.card .wa-link { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: #0f7a3f; text-decoration: none; margin-block-start: auto; }
-.card .wa-link:hover { text-decoration: underline; }
 .card.flex { display: flex; flex-direction: column; }
 .card.flex p { flex: 1; }
 .steps { list-style: none; padding: 0; margin: var(--space-3) 0 var(--space-4); }

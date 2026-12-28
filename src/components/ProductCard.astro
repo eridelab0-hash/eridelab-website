@@ -21,7 +21,7 @@ const href = productPath(p.id, lang);
     <StockBadge stock={p.stock} lang={lang} />
   </div>
   <h3><a href={href}>{p.name[lang]}</a></h3>
-  <p class:list={['price', { ask: !price }]}>{price ? <span class="ltr">{price}</span> : t(lang, 'shop.price.ask')}</p>
+  <p class:list={['price', { ask: !price }]}>{price ? <span class="ltr">{price}</span> : <a href={`${href}#devis`} aria-label={`${t(lang, 'cta.quote')} – ${p.name[lang]}`}>{t(lang, 'cta.quote')}</a>}</p>
   <div class="buy">
     {p.stock !== 'out' && <AddToCart product={p} lang={lang} short />}
     <a class:list={['btn', 'btn--whatsapp', { icon: p.stock !== 'out' }]} href={whatsappLink(waText)} aria-label={`${t(lang, 'shop.order')} – ${p.name[lang]}`}>

@@ -1,9 +1,10 @@
 ---
 // Title band used at the top of inner pages (Services, Batteries, About, Contact).
 import Icon from './Icon.astro';
+import QuoteActions from './QuoteActions.astro';
 import { type Lang, t, whatsappLink } from '../i18n';
-interface Props { lang: Lang; eyebrow: string; title: string; lead: string; waMessage?: string; waLabel?: string }
-const { lang, eyebrow, title, lead, waMessage, waLabel } = Astro.props;
+interface Props { lang: Lang; eyebrow: string; title: string; lead: string; waMessage?: string; quote?: boolean }
+const { lang, eyebrow, title, lead, waMessage, quote = false } = Astro.props;
 ---
 <section class="page-hero">
   <div class="container">
@@ -11,8 +12,9 @@ const { lang, eyebrow, title, lead, waMessage, waLabel } = Astro.props;
     <h1>{title}</h1>
     <p class="lead">{lead}</p>
     <div class="actions">
-      {waMessage && (
-        <a class="btn btn--whatsapp" href={whatsappLink(waMessage)}><Icon name="whatsapp" />{waLabel ?? t(lang, 'cta.whatsapp')}</a>
+      {waMessage && quote && <QuoteActions lang={lang} waMessage={waMessage} />}
+      {waMessage && !quote && (
+        <a class="btn btn--whatsapp" href={whatsappLink(waMessage)}><Icon name="whatsapp" />{t(lang, 'cta.whatsapp')}</a>
       )}
       <slot />
     </div>
