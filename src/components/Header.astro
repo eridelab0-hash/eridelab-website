@@ -54,7 +54,7 @@ const langs = Object.keys(languages) as Lang[];
     background: rgb(255 255 255 / 0.96);
     backdrop-filter: blur(8px);
     color: var(--text);
-    border-block-end: 1px solid rgb(201 162 39 / 0.35);
+    border-block-end: 1px solid rgb(var(--gold-rgb) / 0.35);
   }
   .bar { display: flex; align-items: center; gap: 0.5rem; min-height: 4rem; }
   @media (min-width: 26rem) { .bar { gap: var(--space-2); } }
@@ -76,7 +76,7 @@ const langs = Object.keys(languages) as Lang[];
     color: var(--ink-soft); text-decoration: none; padding: 0.35rem 0.4rem; border-radius: 0.4rem;
     min-width: 2rem; min-height: 2.5rem; display: grid; place-items: center;
   }
-  .lang a[aria-current] { color: var(--ink); background: var(--gold); font-weight: 700; }
+  .lang a[aria-current] { color: var(--on-gold); background: var(--gold); font-weight: 700; }
 
   /* Small phones: the current language is hidden to make room for the basket. */
   @media (max-width: 25.99rem) { .lang { gap: 0; } .lang a[aria-current] { display: none; } }
@@ -99,7 +99,7 @@ const langs = Object.keys(languages) as Lang[];
   .nav-mobile[open] :global(.shut) { display: block; }
   .nav-mobile nav {
     position: absolute; inset-inline: 0; top: 100%;
-    background: var(--surface); border-block-end: 1px solid rgb(201 162 39 / 0.35);
+    background: var(--surface); border-block-end: 1px solid rgb(var(--gold-rgb) / 0.35);
     display: flex; flex-direction: column; padding: var(--space-1) var(--space-2) var(--space-3);
   }
   .nav-mobile nav a { padding: 0.85rem 0; border-block-end: 1px solid var(--line); font-size: 1.1rem; }
