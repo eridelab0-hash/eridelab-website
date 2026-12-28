@@ -11,6 +11,7 @@ Static website for E-Ride Lab (Tunis) in French, Arabic (right-to-left) and Engl
 | Page URLs per language | `routes` in `src/i18n/index.ts` |
 | Pages | `src/pages/` (French), `src/pages/ar/`, `src/pages/en/` |
 | Images, logo | `public/` |
+| Photo at the top of the home page | `src/assets/home-hero.jpg` (its description is `home.hero.alt` in the language files) |
 
 To change a sentence, edit the same key in the three language files. If a key is missing in Arabic or English, the French text is shown.
 

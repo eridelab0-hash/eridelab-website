@@ -24,19 +24,22 @@
 
 :root {
   /* Colours */
+  /* Light theme: --text is the text on the page, --ink the text on gold/green buttons. */
+  color-scheme: light;
   --ink: #0e0e10;
+  --text: #0e0e10;
   --ink-2: #1c1c21;
   --ink-soft: #4a4a52;
   --surface: #ffffff;
-  --surface-2: #f5f5f2;
-  --line: #e4e2da;
+  --surface-2: #f7f3e6;
+  --line: #e4e0d0;
   --gold: #c9a227;        /* accents, icons, lines on dark or white */
-  --gold-text: #7f640a;   /* gold text on white (passes WCAG AA) */
-  --gold-on-dark: #e2c25a;
+  --gold-text: #7a600a;   /* gold text (passes WCAG AA on white and cream) */
+  --gold-light: #e2c25a;  /* gold button hover */
   --whatsapp: #25d366;
   --ok: #17703d;
   --warn: #b26a00;
-  --muted: #6b6b73;
+  --muted: #63636b;
 
   /* Type */
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -75,7 +78,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--step-0);
   line-height: 1.6;
-  color: var(--ink);
+  color: var(--text);
   background: var(--surface);
   text-rendering: optimizeLegibility;
 }
@@ -94,7 +97,7 @@ h3 { font-size: var(--step-1); font-weight: 700; }
 p { margin: 0 0 var(--space-2); }
 
 a { color: var(--gold-text); text-underline-offset: 0.2em; }
-a:hover { color: var(--ink); }
+a:hover { color: var(--text); }
 img, svg { max-width: 100%; height: auto; display: block; }
 
 :focus-visible {
@@ -116,8 +119,7 @@ img, svg { max-width: 100%; height: auto; display: block; }
 
 .section { padding-block: var(--space-5); }
 .section--alt { background: var(--surface-2); }
-.section--dark { background: var(--ink); color: #f2f2f0; }
-.section--dark a:not(.btn) { color: var(--gold-on-dark); }
+.section--accent { background: var(--surface-2); }
 
 .eyebrow {
   display: inline-flex;
@@ -131,7 +133,6 @@ img, svg { max-width: 100%; height: auto; display: block; }
   margin-block-end: var(--space-1);
 }
 :lang(ar) .eyebrow { letter-spacing: 0; }
-.section--dark .eyebrow { color: var(--gold-on-dark); }
 
 .visually-hidden {
   position: absolute !important;
@@ -175,9 +176,8 @@ img, svg { max-width: 100%; height: auto; display: block; }
 .btn--whatsapp { background: var(--whatsapp); color: var(--ink); }
 .btn--whatsapp:hover { background: #1fbd59; color: var(--ink); }
 .btn--gold { background: var(--gold); color: var(--ink); }
-.btn--gold:hover { background: var(--gold-on-dark); color: var(--ink); }
-.btn--outline { border-color: currentColor; color: var(--ink); background: transparent; }
-.section--dark .btn--outline { color: #f2f2f0; }
+.btn--gold:hover { background: var(--gold-light); color: var(--ink); }
+.btn--outline { border-color: currentColor; color: var(--text); background: transparent; }
 
 /* Cards */
 .card {
