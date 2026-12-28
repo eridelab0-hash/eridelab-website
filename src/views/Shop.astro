@@ -1,8 +1,10 @@
 ---
 // Shop: all products from the product sheet, filterable by category and brand.
 import Icon from '../components/Icon.astro';
+import QuoteActions from '../components/QuoteActions.astro';
+import QuoteForm from '../components/QuoteForm.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { type Lang, t, whatsappLink } from '../i18n';
+import { type Lang, t } from '../i18n';
 import { getProducts } from '../data/products';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -44,10 +46,12 @@ const brands = [...new Set(sorted.map((p) => p.brand).filter(Boolean))].sort();
     <div class="card notfound">
       <Icon name="wrench" size={28} />
       <p>{t(lang, 'shop.notfound')}</p>
-      <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.part'))}><Icon name="whatsapp" />{t(lang, 'shop.ask')}</a>
+      <QuoteActions lang={lang} waMessage={t(lang, 'wa.part')} />
     </div>
   </div>
 </section>
+
+<QuoteForm lang={lang} type="price" />
 
 <script>
   // Category chips + brand dropdown. Works without JS too (all products shown).
@@ -101,5 +105,5 @@ const brands = [...new Set(sorted.map((p) => p.brand).filter(Boolean))].sort();
   .products :global([hidden]) { display: none; }
   .notfound { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-start: var(--space-4); background: var(--surface-2); box-shadow: none; }
   .notfound p { flex: 1 1 16rem; margin: 0; font-weight: 600; }
-  .notfound :global(svg) { color: var(--gold-text); }
+  .notfound > :global(svg) { color: var(--gold-text); }
 </style>

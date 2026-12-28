@@ -2,6 +2,7 @@
 // One product page, with Product structured data for Google.
 import Icon from '../components/Icon.astro';
 import StockBadge from '../components/StockBadge.astro';
+import QuoteForm from '../components/QuoteForm.astro';
 import AddToCart from '../components/AddToCart.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { type Lang, t, pathFor, whatsappLink } from '../i18n';
@@ -30,6 +31,7 @@ const related = (await getProducts()).filter((o) => o.id !== p.id && o.category 
         <div class="buy">
           {p.stock !== 'out' && <AddToCart product={p} lang={lang} />}
           <a class="btn btn--whatsapp" href={whatsappLink(waText)}><Icon name="whatsapp" />{t(lang, 'shop.order')}</a>
+          {!price && <a class="btn btn--outline" href="#devis"><Icon name="mail" />{t(lang, 'cta.quote')}</a>}
         </div>
         <p class="delivery"><Icon name="truck" size={20} />{t(lang, 'shop.delivery')}</p>
       </div>
@@ -43,6 +45,7 @@ const related = (await getProducts()).filter((o) => o.id !== p.id && o.category 
     )}
   </div>
 </section>
+{!price && <QuoteForm lang={lang} type="price" model={p.name[lang]} message={t(lang, 'form.price.message')} />}
 
 <style>
   .layout { display: grid; gap: var(--space-4); margin-block-start: var(--space-2); }

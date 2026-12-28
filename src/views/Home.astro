@@ -4,6 +4,7 @@
 import { Picture } from 'astro:assets';
 import heroPhoto from '../assets/home-hero.jpg';
 import Icon from '../components/Icon.astro';
+import QuoteActions from '../components/QuoteActions.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { type Lang, type RouteKey, t, pathFor, whatsappLink } from '../i18n';
 import { getProducts } from '../data/products';
@@ -44,6 +45,9 @@ const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
         </a>
         <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.default'))}>
           <Icon name="whatsapp" />{t(lang, 'cta.whatsapp')}
+        </a>
+        <a class="btn btn--outline" href={`${pathFor('contact', lang)}#devis`}>
+          <Icon name="mail" />{t(lang, 'cta.quote')}
         </a>
       </div>
     </div>
@@ -172,9 +176,7 @@ const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
   <div class="container">
     <h2>{t(lang, 'home.final.title')}</h2>
     <p>{t(lang, 'home.final.text')}</p>
-    <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.default'))}>
-      <Icon name="whatsapp" />{t(lang, 'cta.whatsapp')}
-    </a>
+    <QuoteActions lang={lang} waMessage={t(lang, 'wa.quote')} href={`${pathFor('contact', lang)}#devis`} />
   </div>
 </section>
 
@@ -206,6 +208,7 @@ const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
   @media (min-width: 64rem) and (max-width: 80rem) { .hero h1 { font-size: 2.6rem; } }
   .sub { max-width: 38rem; font-size: var(--step-1); color: #26262b; }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
+  .actions .btn--outline { background: #fff; }
   .trust {
     list-style: none; margin-block: var(--space-4) 0; padding-block-start: var(--space-3);
     display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3);
@@ -244,5 +247,6 @@ const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
   @media (min-width: 48rem) { .visit { grid-template-columns: 1fr 1fr; } }
 
   .final { padding-block: var(--space-5); text-align: center; background: var(--surface-2); }
+  .final :global(.quote-actions) { justify-content: center; }
   .final p { color: var(--text); font-size: var(--step-1); }
 </style>

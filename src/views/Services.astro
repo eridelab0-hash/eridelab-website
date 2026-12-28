@@ -2,8 +2,9 @@
 // Repair workshop page. Text: keys "services.*" in src/i18n/*.json. Each card has its own WhatsApp message.
 import Icon from '../components/Icon.astro';
 import PageHero from '../components/PageHero.astro';
+import QuoteActions from '../components/QuoteActions.astro';
 import QuoteForm from '../components/QuoteForm.astro';
-import { type Lang, t, pathFor, whatsappLink } from '../i18n';
+import { type Lang, t, pathFor } from '../i18n';
 import '../styles/pages.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -13,7 +14,7 @@ const items = [
 ] as const;
 ---
 <PageHero lang={lang} eyebrow={t(lang, 'services.eyebrow')} title={t(lang, 'services.title')} lead={t(lang, 'services.lead')}
-  waMessage={t(lang, 'wa.repair')} waLabel={t(lang, 'cta.quote')} />
+  waMessage={t(lang, 'wa.repair')} quote />
 
 <section class="section">
   <div class="container">
@@ -26,7 +27,7 @@ const items = [
           <span class="icon-badge"><Icon name={s.icon} size={26} /></span>
           <h3>{t(lang, `services.${s.n}.title`)}</h3>
           <p>{t(lang, `services.${s.n}.text`)}</p>
-          <a class="wa-link" href={whatsappLink(t(lang, `services.${s.n}.wa`))}><Icon name="whatsapp" size={18} />{t(lang, 'cta.quote')}</a>
+          <QuoteActions lang={lang} links waMessage={t(lang, `services.${s.n}.wa`)} type={s.n === 2 ? 'battery' : 'repair'} subject={t(lang, `services.${s.n}.title`)} />
         </div>
       ))}
     </div>
@@ -41,7 +42,7 @@ const items = [
         <li><span class="step-num">{n}</span><h3>{t(lang, `services.step.${n}.title`)}</h3><p>{t(lang, `services.step.${n}.text`)}</p></li>
       ))}
     </ol>
-    <a class="btn btn--whatsapp" href={whatsappLink(t(lang, 'wa.repair'))}><Icon name="whatsapp" />{t(lang, 'cta.quote')}</a>
+    <QuoteActions lang={lang} waMessage={t(lang, 'wa.repair')} />
   </div>
 </section>
 
