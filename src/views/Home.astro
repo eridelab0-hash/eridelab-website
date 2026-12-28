@@ -243,6 +243,6 @@ const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
   .visit { display: grid; gap: var(--space-4); align-items: center; }
   @media (min-width: 48rem) { .visit { grid-template-columns: 1fr 1fr; } }
 
-  .final { padding-block: var(--space-5); text-align: center; background: var(--gold); color: var(--on-gold); }
-  .final p { color: var(--on-gold); font-size: var(--step-1); }
+  .final { padding-block: var(--space-5); text-align: center; background: var(--surface-2); }
+  .final p { color: var(--text); font-size: var(--step-1); }
 </style>
