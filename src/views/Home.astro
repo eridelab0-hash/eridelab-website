@@ -3,6 +3,7 @@
 // Text lives in src/i18n/*.json; the order of sections is the order below.
 import { Picture } from 'astro:assets';
 import heroPhoto from '../assets/home-hero.jpg';
+import '../styles/style-options.css';
 import Icon from '../components/Icon.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { type Lang, type RouteKey, t, pathFor, whatsappLink } from '../i18n';
@@ -32,6 +33,35 @@ const delivery = [
 // Featured products: rows marked "featured = yes" in the product sheet.
 const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
 ---
+<script is:inline>
+  // Temporary style comparison: ?style=1..4, remembered while browsing.
+  (() => {
+    const root = document.documentElement;
+    const asked = new URLSearchParams(location.search).get('style');
+    let saved = null;
+    try { saved = localStorage.getItem('style'); } catch {}
+    const set = (n) => {
+      root.dataset.style = n;
+      try { localStorage.setItem('style', n); } catch {}
+      document.querySelectorAll('.style-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === n)));
+    };
+    const valid = (n) => ['1', '2', '3', '4'].includes(n);
+    const first = valid(asked) ? asked : valid(saved) ? saved : '1';
+    set(first);
+    document.addEventListener('DOMContentLoaded', () => {
+      set(first);
+      document.querySelector('.style-switch').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (b) { set(b.value); scrollTo({ top: 0, behavior: 'instant' }); }
+      });
+    });
+  })();
+</script>
+<div class="style-switch" role="group" aria-label="Style">
+  <span>Style</span>
+  {['1', '2', '3', '4'].map((n) => <button type="button" value={n} aria-pressed="false">{n}</button>)}
+</div>
+
 <section class="hero">
   <div class="container hero-body">
     <div class="hero-text">
@@ -51,7 +81,7 @@ const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
       <Picture
         src={heroPhoto} alt={t(lang, 'home.hero.alt')}
         formats={['avif', 'webp']} fallbackFormat="jpg"
-        widths={[480, 800, 1120, 1448]} sizes="(min-width: 72rem) 38rem, (min-width: 64rem) 52vw, 100vw"
+        widths={[480, 800, 1120, 1448]} sizes="100vw"
         loading="eager" fetchpriority="high"
       />
     </div>
