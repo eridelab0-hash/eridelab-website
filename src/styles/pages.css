@@ -1,9 +1,9 @@
 /* Shared blocks for the inner pages. Imported by src/views/{Services,Batteries,About,Contact}.astro */
 .icon-badge { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 0.9rem; background: rgb(201 162 39 / 0.16); color: var(--gold-text); margin-block-end: var(--space-2); flex: none; }
-.section--dark .icon-badge { background: rgb(201 162 39 / 0.14); color: var(--gold-on-dark); }
+.section--accent .icon-badge { background: #fff; }
 .cards { margin-block-start: var(--space-3); }
 .card p { color: var(--ink-soft); }
-.card .wa-link { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--whatsapp); text-decoration: none; margin-block-start: auto; }
+.card .wa-link { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: #0f7a3f; text-decoration: none; margin-block-start: auto; }
 .card .wa-link:hover { text-decoration: underline; }
 .card.flex { display: flex; flex-direction: column; }
 .card.flex p { flex: 1; }
@@ -17,11 +17,9 @@
 .checklist li { display: flex; gap: 0.6rem; align-items: flex-start; }
 .checklist li::before { content: ""; flex: none; width: 1.1rem; height: 1.1rem; margin-block-start: 0.25rem; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e0e10' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 70% no-repeat; }
 .note { font-size: var(--step--1); color: var(--ink-soft); }
-.section--dark .note, .section--dark p { color: #cfcfc9; }
-.section--dark h3 { color: #fff; }
+.section--accent p { color: var(--ink-soft); }
 .band { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
 .band h2 { margin: 0 0 0.4rem; }
 .band p { margin: 0; color: var(--ink-soft); }
-.final-cta { padding-block: var(--space-5); text-align: center; background: linear-gradient(180deg, var(--ink), #16140c); }
-.final-cta h2 { color: #fff; }
-.final-cta p { color: #cfcfc9; font-size: var(--step-1); }
+.final-cta { padding-block: var(--space-5); text-align: center; background: var(--gold); }
+.section.final-cta p, .final-cta p { color: var(--ink); font-size: var(--step-1); }
