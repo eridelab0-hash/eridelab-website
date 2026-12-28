@@ -1,0 +1,321 @@
+---
+// Basket page: articles, total, delivery details, then the whole order goes to WhatsApp.
+// A copy is sent to the same Google Apps Script as the quote forms (row in "Demandes" + e-mail).
+// Text: keys "cart.*" in src/i18n/*.json.
+import Icon from '../components/Icon.astro';
+import StockBadge from '../components/StockBadge.astro';
+import { type Lang, t, pathFor, productPath } from '../i18n';
+import { getProducts } from '../data/products';
+import { site } from '../site.config';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const products = await getProducts();
+const text = (key: string) => t(lang, key);
+const config = {
+  lang,
+  whatsapp: site.whatsapp,
+  endpoint: site.formsUrl,
+  products: products.map((p) => ({ id: p.id, name: p.name[lang], price: p.price, photo: p.photo, stock: p.stock, href: productPath(p.id, lang) })),
+  texts: {
+    ask: text('shop.price.ask'), partial: text('cart.total.partial'), out: text('stock.out'), each: text('cart.each'),
+    intro: text('cart.wa.intro'), total: text('cart.total'), noDelivery: text('cart.wa.nodelivery'),
+    name: text('form.name'), phone: text('form.short.phone'), city: text('form.city'), address: text('cart.address'),
+    method: text('cart.method'), delivery: text('cart.method.delivery'), pickup: text('cart.method.pickup'), note: text('cart.note'),
+    less: text('cart.less'), more: text('cart.more'), remove: text('cart.remove'),
+  },
+};
+---
+<section class="section cart">
+  <div class="container">
+    <h1>{text('cart.title')}</h1>
+    <noscript><p>{text('cart.noscript')}</p></noscript>
+
+    <div class="card state" data-state="empty" hidden>
+      <p>{text('cart.empty')}</p>
+      <a class="btn btn--gold" href={pathFor('shop', lang)}>{text('cart.toshop')}</a>
+    </div>
+
+    <div class="card state" data-state="done" hidden tabindex="-1">
+      <h2>{text('cart.done.title')}</h2>
+      <p>{text('cart.done.text')}</p>
+      <div class="actions">
+        <a class="btn btn--whatsapp" data-again href="#" target="_blank" rel="noopener"><Icon name="whatsapp" />{text('cart.done.again')}</a>
+        <a class="btn btn--outline" href={pathFor('shop', lang)}>{text('cart.toshop')}</a>
+      </div>
+    </div>
+
+    <div class="layout" data-state="full" hidden>
+      <div>
+        <h2 class="visually-hidden">{text('cart.items')}</h2>
+        <ul class="items" data-items></ul>
+        <div class="total" aria-live="polite">
+          <span>{text('cart.total')}</span>
+          <strong data-total></strong>
+          <small data-partial hidden>{text('cart.total.partial')}</small>
+        </div>
+        <p class="help">{text('cart.total.note')}</p>
+        <p><a href={pathFor('shop', lang)}>{text('cart.continue')}</a></p>
+      </div>
+
+      <form class="card" novalidate>
+        <h2>{text('cart.details')}</h2>
+        <fieldset>
+          <legend>{text('cart.method')}</legend>
+          <label class="radio"><input type="radio" name="method" value="delivery" checked /><span>{text('cart.method.delivery')}</span></label>
+          <label class="radio"><input type="radio" name="method" value="pickup" /><span>{text('cart.method.pickup')}</span></label>
+        </fieldset>
+        <label>
+          <span>{text('form.name')}</span>
+          <input name="name" autocomplete="name" maxlength="80" required aria-describedby="err-name" />
+          <em class="err" id="err-name" hidden>{text('cart.err.name')}</em>
+        </label>
+        <label>
+          <span>{text('form.phone')}</span>
+          <input name="phone" type="tel" autocomplete="tel" dir="ltr" maxlength="40" required placeholder="+216 …" aria-describedby="err-phone" />
+          <em class="err" id="err-phone" hidden>{text('form.err.phone')}</em>
+        </label>
+        <div class="delivery-fields" data-delivery>
+          <label>
+            <span>{text('form.city')}</span>
+            <input name="city" autocomplete="address-level2" maxlength="60" required aria-describedby="err-city" />
+            <em class="err" id="err-city" hidden>{text('cart.err.city')}</em>
+          </label>
+          <label>
+            <span>{text('cart.address')}</span>
+            <textarea name="address" rows="2" autocomplete="street-address" maxlength="200" required aria-describedby="err-address"></textarea>
+            <em class="err" id="err-address" hidden>{text('cart.err.address')}</em>
+          </label>
+        </div>
+        <label>
+          <span>{text('cart.note')} <small>({text('form.optional')})</small></span>
+          <textarea name="note" rows="2" maxlength="400"></textarea>
+        </label>
+        <!-- Spam trap: people never see or fill this field. -->
+        <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+        <button class="btn btn--whatsapp" type="submit"><Icon name="whatsapp" />{text('cart.send')}</button>
+        <p class="help">{text('cart.nopay')} {text('form.privacy')}</p>
+      </form>
+    </div>
+
+    <template data-row>
+      <li>
+        <a class="thumb" tabindex="-1" aria-hidden="true"><Icon name="bag" size={26} /></a>
+        <div class="what">
+          <a class="name"></a>
+          <span class="unit"></span>
+          <span class="badge" hidden><StockBadge stock="out" lang={lang} /></span>
+        </div>
+        <div class="qty">
+          <button type="button" data-step="-1">−</button>
+          <output></output>
+          <button type="button" data-step="1">+</button>
+        </div>
+        <strong class="line"></strong>
+        <button type="button" class="remove"><Icon name="close" size={20} /></button>
+      </li>
+    </template>
+  </div>
+  <script type="application/json" data-config set:html={JSON.stringify(config).replace(/</g, '\\u003c')} />
+</section>
+
+<script>
+  import { MAX_QTY, readCart, setQty, writeCart } from '../scripts/cart';
+  import { formatPrice } from '../data/price';
+  import type { Lang } from '../i18n';
+
+  interface Item { id: string; name: string; price: number | null; photo: string | null; stock: string; href: string }
+  const root = document.querySelector<HTMLElement>('.cart')!;
+  const cfg = JSON.parse(root.querySelector('[data-config]')!.textContent!) as
+    { lang: Lang; whatsapp: string; endpoint: string; products: Item[]; texts: Record<string, string> };
+  const T = cfg.texts;
+  const byId = new Map(cfg.products.map((p) => [p.id, p]));
+  const form = root.querySelector('form')!;
+  const list = root.querySelector<HTMLElement>('[data-items]')!;
+  const row = root.querySelector<HTMLTemplateElement>('[data-row]')!;
+  const money = (n: number | null) => formatPrice(n, cfg.lang) ?? T.ask;
+  const waUrl = (msg: string) => `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(msg)}`;
+
+  // The last order stays available in this tab, in case WhatsApp did not open.
+  const LAST = 'eridelab-last-order';
+  let last = '';
+  try { last = sessionStorage.getItem(LAST) ?? ''; } catch { /* storage blocked */ }
+
+  const lines = () => Object.entries(readCart()).filter(([id]) => byId.has(id)).map(([id, qty]) => ({ p: byId.get(id)!, qty }));
+  const sum = (ls: ReturnType<typeof lines>) => {
+    const priced = ls.filter((l) => l.p.price !== null);
+    return { total: priced.length ? priced.reduce((s, l) => s + l.p.price! * l.qty, 0) : null, partial: priced.length > 0 && priced.length < ls.length };
+  };
+
+  function render() {
+    const ls = lines();
+    const state = ls.length ? 'full' : last ? 'done' : 'empty';
+    root.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => (el.hidden = el.dataset.state !== state));
+    if (state === 'done') root.querySelector<HTMLAnchorElement>('[data-again]')!.href = waUrl(last);
+
+    list.replaceChildren(...ls.map(({ p, qty }) => {
+      const li = (row.content.cloneNode(true) as DocumentFragment).querySelector('li')!;
+      li.dataset.id = p.id;
+      const thumb = li.querySelector<HTMLAnchorElement>('.thumb')!;
+      thumb.href = p.href;
+      if (p.photo) { const img = new Image(72, 72); img.alt = ''; img.src = p.photo; thumb.replaceChildren(img); }
+      const name = li.querySelector<HTMLAnchorElement>('.name')!;
+      name.href = p.href; name.textContent = p.name;
+      li.querySelector('.unit')!.textContent = p.price === null ? '' : `${money(p.price)} ${T.each}`;
+      li.querySelector<HTMLElement>('.badge')!.hidden = p.stock !== 'out';
+      li.querySelector('output')!.textContent = String(qty);
+      li.querySelector('.line')!.textContent = money(p.price === null ? null : p.price * qty);
+      const [less, more] = li.querySelectorAll<HTMLButtonElement>('[data-step]');
+      less.disabled = qty <= 1; more.disabled = qty >= MAX_QTY;
+      less.setAttribute('aria-label', `${T.less} – ${p.name}`);
+      more.setAttribute('aria-label', `${T.more} – ${p.name}`);
+      li.querySelector('.remove')!.setAttribute('aria-label', `${T.remove} – ${p.name}`);
+      return li;
+    }));
+    const { total, partial } = sum(ls);
+    root.querySelector('[data-total]')!.textContent = money(total);
+    root.querySelector<HTMLElement>('[data-partial]')!.hidden = !partial;
+  }
+
+  list.addEventListener('click', (ev) => {
+    const btn = (ev.target as Element).closest('button');
+    const id = btn?.closest('li')?.dataset.id;
+    if (!btn || !id) return;
+    const step = Number(btn.dataset.step ?? 0);
+    setQty(id, step ? (readCart()[id] ?? 0) + step : 0);
+    render();
+    // The list was redrawn: give keyboard users their place back.
+    const again = list.querySelector<HTMLButtonElement>(`li[data-id="${id}"] [data-step="${step}"]`);
+    const target = again && !again.disabled ? again : list.querySelector<HTMLElement>(step ? `li[data-id="${id}"] [data-step]:not(:disabled)` : '.name');
+    target?.focus();
+  });
+
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const value = (name: string) => field(name).value.trim();
+  const isDelivery = () => form.querySelector<HTMLInputElement>('[name=method]:checked')!.value === 'delivery';
+  const syncMethod = () => (root.querySelector<HTMLElement>('[data-delivery]')!.hidden = !isDelivery());
+  form.addEventListener('change', syncMethod);
+
+  function invalid(): string[] {
+    const checks: Record<string, boolean> = {
+      name: value('name').length >= 2,
+      phone: value('phone').replace(/\D/g, '').length >= 8,
+      city: !isDelivery() || value('city').length >= 2,
+      address: !isDelivery() || value('address').length >= 5,
+    };
+    for (const [k, ok] of Object.entries(checks)) {
+      root.querySelector<HTMLElement>(`#err-${k}`)!.hidden = ok;
+      field(k).setAttribute('aria-invalid', String(!ok));
+    }
+    return Object.keys(checks).filter((k) => !checks[k]);
+  }
+
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const bad = invalid();
+    if (bad.length) { field(bad[0]).focus(); return; }
+    const ls = lines();
+    if (!ls.length) { render(); return; }
+
+    const { total, partial } = sum(ls);
+    const items = ls.map(({ p, qty }) =>
+      `${qty} × ${p.name} : ${money(p.price === null ? null : p.price * qty)}${p.stock === 'out' ? ` (${T.out})` : ''}`);
+    const totalLine = `${T.total} : ${money(total)}${partial ? ` ${T.partial}` : ''}${total !== null ? ` (${T.noDelivery})` : ''}`;
+    const where = isDelivery()
+      ? [`${T.method} : ${T.delivery}`, `${T.city} : ${value('city')}`, `${T.address} : ${value('address')}`]
+      : [`${T.method} : ${T.pickup}`];
+    const note = value('note') ? [`${T.note} : ${value('note')}`] : [];
+    const message = [T.intro, '', ...items.map((i) => `• ${i}`), '', totalLine, '',
+      `${T.name} : ${value('name')}`, `${T.phone} : ${value('phone')}`, ...where, ...note].join('\n');
+
+    if (cfg.endpoint && !value('website')) {
+      // Copy for the shop's sheet. WhatsApp opens either way, so a failure here must not stop the order.
+      // text/plain avoids a CORS preflight; keepalive lets it finish if the phone switches to WhatsApp.
+      fetch(cfg.endpoint, {
+        method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          type: 'order', typeLabel: 'Commande (panier)', name: value('name'), phone: value('phone'),
+          city: isDelivery() ? value('city') : '', message: [...where, ...items, totalLine, ...note].join('\n'),
+          lang: cfg.lang, page: location.pathname,
+        }),
+      }).catch(() => {});
+    }
+
+    last = message;
+    try { sessionStorage.setItem(LAST, message); } catch { /* storage blocked */ }
+    writeCart({});
+    form.reset();
+    syncMethod();
+    render();
+    const done = root.querySelector<HTMLElement>('[data-state=done]')!;
+    done.focus();
+    done.scrollIntoView({ block: 'center' });
+    const win = window.open(waUrl(message), '_blank');
+    if (win) win.opener = null;
+    else location.href = waUrl(message); // pop-up blocked (e.g. inside the Instagram app)
+  });
+
+  // Forget products that were removed from the shop since the last visit.
+  writeCart(Object.fromEntries(Object.entries(readCart()).filter(([id]) => byId.has(id))));
+  syncMethod();
+  render();
+  window.addEventListener('pageshow', (ev) => { if (ev.persisted) render(); });
+  window.addEventListener('storage', render);
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+  .state { max-width: 40rem; }
+  .state h2 { font-size: var(--step-2); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .layout { display: grid; gap: var(--space-4); align-items: start; }
+  .layout > * { min-width: 0; }
+  @media (min-width: 60rem) { .layout { grid-template-columns: 1.25fr 1fr; } }
+
+  .items { list-style: none; margin: 0; padding: 0; }
+  .items li {
+    display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 0.5rem 0.9rem; align-items: center;
+    padding-block: var(--space-2); border-block-end: 1px solid var(--line);
+  }
+  .thumb { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: var(--radius); background: var(--surface-2); color: var(--gold-text); overflow: hidden; }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .what { display: grid; gap: 0.2rem; justify-items: start; min-width: 0; }
+  .name { font-weight: 700; color: var(--text); text-decoration: none; line-height: 1.35; overflow-wrap: anywhere; }
+  .name:hover { color: var(--gold-text); }
+  .unit { font-size: var(--step--1); color: var(--ink-soft); }
+  @media (max-width: 30rem) { .items li { grid-template-columns: 3.5rem minmax(0, 1fr) auto; } .thumb { width: 3.5rem; height: 3.5rem; } }
+  @media (max-width: 23rem) { .items li { grid-template-columns: 3rem minmax(0, 1fr) auto; } .thumb { width: 3rem; height: 3rem; } .line { font-size: 0.95rem; } }
+  .remove { grid-column: 3; grid-row: 1; justify-self: end; }
+  .qty { grid-column: 2; display: inline-flex; align-items: center; justify-self: start; border: 1.5px solid var(--line); border-radius: var(--radius); }
+  .qty output { min-width: 2rem; text-align: center; font-weight: 700; }
+  .cart li button { font: inherit; font-size: 1.2rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; border-radius: var(--radius); }
+  .cart li button:hover:not(:disabled) { background: var(--surface-2); }
+  .cart li button:disabled { opacity: 0.35; cursor: default; }
+  .line { grid-column: 3; text-align: end; white-space: nowrap; }
+  .total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); margin-block: var(--space-3) 0.25rem; font-size: var(--step-1); font-weight: 700; }
+  .total strong { font-family: var(--font-head); font-weight: 800; }
+  .total small { flex-basis: 100%; text-align: end; font-size: var(--step--1); font-weight: 500; color: var(--ink-soft); }
+  .help { font-size: var(--step--1); color: var(--ink-soft); }
+
+  form { display: grid; gap: var(--space-2); }
+  form h2 { font-size: var(--step-2); margin: 0; }
+  form .help { margin: 0; }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  legend { font-weight: 600; padding: 0; margin-block-end: 0.35rem; }
+  .delivery-fields { display: grid; gap: var(--space-2); }
+  form label { display: grid; gap: 0.35rem; font-weight: 600; min-width: 0; }
+  form label small { font-weight: 400; color: var(--ink-soft); }
+  form .radio { display: flex; align-items: center; gap: 0.7rem; font-weight: 500; min-height: 3rem; padding: 0.5rem 0.9rem; border: 1.5px solid var(--line); border-radius: 0.7rem; cursor: pointer; }
+  .radio:has(:checked) { border-color: var(--gold); background: var(--surface-2); }
+  .radio input { accent-color: var(--gold-text); width: 1.15rem; height: 1.15rem; flex: none; margin: 0; }
+  form label > input, textarea {
+    font: inherit; font-weight: 400; width: 100%; padding: 0.75rem 0.9rem; min-height: 3rem;
+    border: 1.5px solid #8d8a7e; border-radius: 0.7rem; background: #fff; color: var(--text);
+  }
+  form .radio > input { width: 1.15rem; min-height: 0; padding: 0; }
+  form label > input:focus-visible, textarea:focus-visible { outline: 3px solid rgb(201 162 39 / 0.45); outline-offset: 1px; border-color: var(--gold-text); }
+  [aria-invalid='true'] { border-color: #b42318 !important; }
+  :lang(ar) input[dir='ltr'] { text-align: right; }
+  .err { color: #b42318; font-style: normal; font-weight: 500; font-size: var(--step--1); }
+  .trap { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; overflow: hidden; }
+</style>

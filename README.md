@@ -61,6 +61,15 @@ Open http://localhost:4321 in your browser. Changes you save appear immediately.
 
 `npm run build` creates the final site in `dist/`. Cloudflare Pages runs this automatically on every change pushed to GitHub.
 
+## Basket and orders
+
+Visitors add products to a basket (`/panier/`, `/ar/basket/`, `/en/basket/`) and send the whole order on WhatsApp. No account, no online payment.
+
+- The basket is kept in the visitor's own browser (`src/scripts/cart.ts`). Names and prices always come from the product sheet.
+- Products without a price show "Prix sur demande" and are left out of the total. Products marked `out` can't be added.
+- A copy of each order goes to the "Demandes" sheet and by e-mail, as "Commande (panier)", through the same script as the quote forms. To switch that off, remove the `fetch(cfg.endpoint…` block in `src/views/Cart.astro`.
+- Text: the `cart.*` keys in the language files.
+
 ## Edit products (Google Sheet)
 
 Products come from the Google Sheet **"E-Ride Lab – Produits du site"** in the eridelab0@gmail.com Google Drive.

@@ -29,6 +29,12 @@ const langs = Object.keys(languages) as Lang[];
       ))}
     </div>
 
+    <a class="cart-link" href={pathFor('cart', lang)} aria-current={route === 'cart' ? 'page' : undefined}>
+      <Icon name="bag" />
+      <span class="visually-hidden">{t(lang, 'cart.title')}</span>
+      <span class="count" data-cart-count hidden></span>
+    </a>
+
     <details class="nav-mobile">
       <summary aria-label={t(lang, 'nav.menu')}>
         <Icon name="menu" class="open" /><Icon name="close" class="shut" />
@@ -71,6 +77,18 @@ const langs = Object.keys(languages) as Lang[];
     min-width: 2rem; min-height: 2.5rem; display: grid; place-items: center;
   }
   .lang a[aria-current] { color: var(--ink); background: var(--gold); font-weight: 700; }
+
+  /* Small phones: the current language is hidden to make room for the basket. */
+  @media (max-width: 25.99rem) { .lang { gap: 0; } .lang a[aria-current] { display: none; } }
+  @media (max-width: 21.99rem) { .wordmark { display: none; } }
+
+  .cart-link { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--text); border-radius: 0.5rem; }
+  .cart-link:hover, .cart-link[aria-current] { color: var(--gold-text); }
+  .cart-link .count {
+    position: absolute; inset-block-start: 0.1rem; inset-inline-end: 0; min-width: 1.25rem; height: 1.25rem; padding-inline: 0.3rem;
+    display: grid; place-items: center; border-radius: 99px; background: var(--gold); color: var(--ink); font-size: 0.75rem; font-weight: 700; line-height: 1;
+  }
+  .cart-link .count[hidden] { display: none; }
 
   .nav-mobile summary {
     list-style: none; cursor: pointer; display: grid; place-items: center;
