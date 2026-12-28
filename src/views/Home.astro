@@ -201,7 +201,7 @@ const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
     .hero-photo:dir(rtl)::after { background: linear-gradient(to top, rgb(255 255 255 / 0.94), transparent 45%), linear-gradient(to left, rgb(255 255 255 / 0.95) 28%, rgb(255 255 255 / 0.78) 48%, transparent 72%); }
     .hero .sub { max-width: 30rem; }
   }
-  .hero .eyebrow { color: #5f4a05; }
+  .hero .eyebrow { color: var(--gold-text); }
   .hero h1 { max-width: 17ch; }
   @media (min-width: 64rem) and (max-width: 80rem) { .hero h1 { font-size: 2.6rem; } }
   .sub { max-width: 38rem; font-size: var(--step-1); color: #26262b; }
@@ -219,7 +219,7 @@ const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
   .service:hover { border-color: var(--gold); transform: translateY(-2px); color: var(--text); }
   .service p { color: var(--ink-soft); flex: 1; }
   .more { color: var(--gold-text); font-weight: 600; }
-  .icon-badge { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 0.9rem; background: rgb(201 162 39 / 0.16); color: var(--gold-text); margin-block-end: var(--space-2); flex: none; }
+  .icon-badge { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border-radius: 0.9rem; background: rgb(var(--gold-rgb) / 0.16); color: var(--gold-text); margin-block-end: var(--space-2); flex: none; }
   .icon-badge.plain { background: #fff; color: var(--gold-text); margin: 0; }
   :dir(rtl) .arrow { display: inline-block; transform: scaleX(-1); }
 
@@ -236,13 +236,13 @@ const featured = (await getProducts()).filter((p) => p.featured).slice(0, 6);
   .center { text-align: center; margin-block-start: var(--space-3); font-weight: 600; }
 
   .delivery-head { display: flex; gap: var(--space-3); align-items: flex-start; margin-block-end: var(--space-4); }
-  .icon-badge.big { width: 4.5rem; height: 4.5rem; border-radius: 1.2rem; background: var(--gold); color: var(--ink); }
+  .icon-badge.big { width: 4.5rem; height: 4.5rem; border-radius: 1.2rem; background: var(--gold); color: var(--on-gold); }
   .lead { font-size: var(--step-1); color: var(--ink-soft); max-width: 46rem; }
   .delivery-item p { color: var(--ink-soft); margin: 0; }
   @media (max-width: 40rem) { .delivery-head { flex-direction: column; } }
   .visit { display: grid; gap: var(--space-4); align-items: center; }
   @media (min-width: 48rem) { .visit { grid-template-columns: 1fr 1fr; } }
 
-  .final { padding-block: var(--space-5); text-align: center; background: var(--gold); }
-  .final p { color: var(--ink); font-size: var(--step-1); }
+  .final { padding-block: var(--space-5); text-align: center; background: var(--surface-2); }
+  .final p { color: var(--text); font-size: var(--step-1); }
 </style>

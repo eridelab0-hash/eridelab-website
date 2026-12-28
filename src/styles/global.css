@@ -1,5 +1,5 @@
 /* E-Ride Lab design system.
-   Colours come from the logo (black + gold). Layout uses logical properties
+   Black on white and light grey; the logo brings the gold. Layout uses logical properties
    (inline-start / inline-end) so Arabic pages flip automatically. */
 
 @font-face {
@@ -24,18 +24,22 @@
 
 :root {
   /* Colours */
-  /* Light theme: --text is the text on the page, --ink the text on gold/green buttons. */
+  /* Light theme: --text is the text on the page, --ink the text on green buttons. */
   color-scheme: light;
   --ink: #0e0e10;
   --text: #0e0e10;
   --ink-2: #1c1c21;
   --ink-soft: #4a4a52;
   --surface: #ffffff;
-  --surface-2: #f7f3e6;
-  --line: #e4e0d0;
-  --gold: #c9a227;        /* accents, icons, lines on dark or white */
-  --gold-text: #7a600a;   /* gold text (passes WCAG AA on white and cream) */
-  --gold-light: #e2c25a;  /* gold button hover */
+  --surface-2: #f3f3f1;
+  --line: #dddcd7;
+  /* Accent colour: buttons, links, icons, highlights. Black since Dec 2026;
+     the names still say gold because every page uses them. */
+  --gold: #0e0e10;
+  --gold-rgb: 14 14 16;   /* same colour, for transparent tints */
+  --on-gold: #ffffff;     /* text on the accent colour */
+  --gold-text: #0e0e10;   /* accent-coloured text on light backgrounds */
+  --gold-light: #34343a;  /* accent button hover */
   --whatsapp: #25d366;
   --ok: #17703d;
   --warn: #b26a00;
@@ -149,7 +153,7 @@ img, svg { max-width: 100%; height: auto; display: block; }
   z-index: 100;
   padding: 0.6rem 1rem;
   background: var(--gold);
-  color: var(--ink);
+  color: var(--on-gold);
   font-weight: 700;
   border-radius: var(--radius);
 }
@@ -175,8 +179,8 @@ img, svg { max-width: 100%; height: auto; display: block; }
 .btn svg { width: 1.3em; height: 1.3em; flex: none; }
 .btn--whatsapp { background: var(--whatsapp); color: var(--ink); }
 .btn--whatsapp:hover { background: #1fbd59; color: var(--ink); }
-.btn--gold { background: var(--gold); color: var(--ink); }
-.btn--gold:hover { background: var(--gold-light); color: var(--ink); }
+.btn--gold { background: var(--gold); color: var(--on-gold); }
+.btn--gold:hover { background: var(--gold-light); color: var(--on-gold); }
 .btn--outline { border-color: currentColor; color: var(--text); background: transparent; }
 
 /* Cards */
