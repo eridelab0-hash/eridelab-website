@@ -7,21 +7,26 @@
 import Icon from '../components/Icon.astro';
 import StockBadge from '../components/StockBadge.astro';
 import { type Lang, t, pathFor, productPath } from '../i18n';
-import { getProducts } from '../data/products';
+import { getProducts, formatPrice } from '../data/products';
 import { site } from '../site.config';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
 const products = await getProducts();
 const text = (key: string) => t(lang, key);
+const deliveryRule = text('cart.delivery.rule')
+  .replace('{fee}', formatPrice(site.deliveryFee, lang)!).replace('{from}', formatPrice(site.freeDeliveryFrom, lang)!);
 const config = {
   lang,
   whatsapp: site.whatsapp,
   endpoint: site.formsUrl,
+  deliveryFee: site.deliveryFee,
+  freeDeliveryFrom: site.freeDeliveryFrom,
   products: products.map((p) => ({ id: p.id, name: p.name[lang], price: p.price, photo: p.photo, stock: p.stock, href: productPath(p.id, lang) })),
   texts: {
     ask: text('shop.price.ask'), partial: text('cart.total.partial'), out: text('stock.out'), each: text('cart.each'),
-    intro: text('cart.wa.intro'), total: text('cart.total'), noDelivery: text('cart.wa.nodelivery'),
+    intro: text('cart.wa.intro'), total: text('cart.total'), subtotal: text('cart.subtotal'),
+    fee: text('cart.delivery'), free: text('cart.delivery.free'), confirm: text('cart.delivery.confirm'),
     name: text('form.name'), phone: text('form.short.phone'), city: text('form.city'), address: text('cart.address'),
     method: text('cart.method'), delivery: text('cart.method.delivery'), pickup: text('cart.method.pickup'), note: text('cart.note'),
     doneWaTitle: text('cart.done.title'), doneWaText: text('cart.done.text'),
@@ -55,12 +60,18 @@ const config = {
       <div>
         <h2 class="visually-hidden">{text('cart.items')}</h2>
         <ul class="items" data-items></ul>
-        <div class="total" aria-live="polite">
-          <span>{text('cart.total')}</span>
-          <strong data-total></strong>
-          <small data-partial hidden>{text('cart.total.partial')}</small>
+        <div aria-live="polite">
+          <div class="sums" data-sums>
+            <p><span>{text('cart.subtotal')}</span><span data-subtotal></span></p>
+            <p><span>{text('cart.delivery')}</span><span data-fee></span></p>
+          </div>
+          <div class="total">
+            <span>{text('cart.total')}</span>
+            <strong data-total></strong>
+            <small data-partial hidden>{text('cart.total.partial')}</small>
+          </div>
         </div>
-        <p class="help">{text('cart.total.note')}</p>
+        <p class="help">{deliveryRule} {text('cart.total.note')}</p>
         <p><a href={pathFor('shop', lang)}>{text('cart.continue')}</a></p>
       </div>
 
@@ -137,7 +148,7 @@ const config = {
   interface Item { id: string; name: string; price: number | null; photo: string | null; stock: string; href: string }
   const root = document.querySelector<HTMLElement>('.cart')!;
   const cfg = JSON.parse(root.querySelector('[data-config]')!.textContent!) as
-    { lang: Lang; whatsapp: string; endpoint: string; products: Item[]; texts: Record<string, string> };
+    { lang: Lang; whatsapp: string; endpoint: string; deliveryFee: number; freeDeliveryFrom: number; products: Item[]; texts: Record<string, string> };
   const T = cfg.texts;
   const byId = new Map(cfg.products.map((p) => [p.id, p]));
   const form = root.querySelector('form')!;
@@ -153,10 +164,24 @@ const config = {
   try { last = JSON.parse(sessionStorage.getItem(LAST) ?? 'null'); } catch { /* storage blocked */ }
 
   const lines = () => Object.entries(readCart()).filter(([id]) => byId.has(id)).map(([id, qty]) => ({ p: byId.get(id)!, qty }));
-  const sum = (ls: ReturnType<typeof lines>) => {
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const value = (name: string) => field(name).value.trim();
+  const isDelivery = () => form.querySelector<HTMLInputElement>('[name=method]:checked')!.value === 'delivery';
+
+  /**
+   * Amounts of the order. `subtotal` is null when no product has a price.
+   * `fee` is null when it can't be known yet: the priced products are under the free delivery
+   * amount, but a "price on request" product could bring the order above it.
+   */
+  function sum(ls: ReturnType<typeof lines>) {
     const priced = ls.filter((l) => l.p.price !== null);
-    return { total: priced.length ? priced.reduce((s, l) => s + l.p.price! * l.qty, 0) : null, partial: priced.length > 0 && priced.length < ls.length };
-  };
+    const known = priced.reduce((s, l) => s + l.p.price! * l.qty, 0);
+    const complete = priced.length === ls.length;
+    const fee = !isDelivery() || known >= cfg.freeDeliveryFrom ? 0 : complete ? cfg.deliveryFee : null;
+    const subtotal = priced.length ? known : null;
+    return { subtotal, partial: priced.length > 0 && !complete, fee, total: subtotal === null ? null : subtotal + (fee ?? 0) };
+  }
+  const feeText = (fee: number | null) => (fee === null ? T.confirm : fee === 0 ? T.free : money(fee));
 
   function render() {
     const ls = lines();
@@ -193,7 +218,10 @@ const config = {
       li.querySelector('.remove')!.setAttribute('aria-label', `${T.remove} – ${p.name}`);
       return li;
     }));
-    const { total, partial } = sum(ls);
+    const { subtotal, partial, fee, total } = sum(ls);
+    root.querySelector<HTMLElement>('[data-sums]')!.hidden = !isDelivery();
+    root.querySelector('[data-subtotal]')!.textContent = money(subtotal);
+    root.querySelector('[data-fee]')!.textContent = feeText(fee);
     root.querySelector('[data-total]')!.textContent = money(total);
     root.querySelector<HTMLElement>('[data-partial]')!.hidden = !partial;
   }
@@ -211,11 +239,8 @@ const config = {
     target?.focus();
   });
 
-  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
-  const value = (name: string) => field(name).value.trim();
-  const isDelivery = () => form.querySelector<HTMLInputElement>('[name=method]:checked')!.value === 'delivery';
   const syncMethod = () => (root.querySelector<HTMLElement>('[data-delivery]')!.hidden = !isDelivery());
-  form.addEventListener('change', syncMethod);
+  form.addEventListener('change', () => { syncMethod(); render(); });
 
   function invalid(): string[] {
     const checks: Record<string, boolean> = {
@@ -268,21 +293,24 @@ const config = {
     const ls = lines();
     if (!ls.length) { render(); return; }
 
-    const { total, partial } = sum(ls);
+    const { subtotal, partial, fee, total } = sum(ls);
     const items = ls.map(({ p, qty }) =>
       `${qty} × ${p.name} : ${money(p.price === null ? null : p.price * qty)}${p.stock === 'out' ? ` (${T.out})` : ''}`);
-    const totalLine = `${T.total} : ${money(total)}${partial ? ` ${T.partial}` : ''}${total !== null ? ` (${T.noDelivery})` : ''}`;
+    const totalLines = [
+      ...(isDelivery() ? [`${T.subtotal} : ${money(subtotal)}`, `${T.fee} : ${feeText(fee)}`] : []),
+      `${T.total} : ${money(total)}${partial ? ` ${T.partial}` : ''}`,
+    ];
     const where = isDelivery()
       ? [`${T.method} : ${T.delivery}`, `${T.city} : ${value('city')}`, `${T.address} : ${value('address')}`]
       : [`${T.method} : ${T.pickup}`];
     const note = value('note') ? [`${T.note} : ${value('note')}`] : [];
-    const message = [T.intro, '', ...items.map((i) => `• ${i}`), '', totalLine, '',
+    const message = [T.intro, '', ...items.map((i) => `• ${i}`), '', ...totalLines, '',
       `${T.name} : ${value('name')}`, `${T.phone} : ${value('phone')}`, ...where, ...note].join('\n');
 
     const trapped = value('website') !== '';
     const copy = {
       type: 'order', typeLabel: way === 'site' ? 'Commande sur le site' : 'Commande WhatsApp', name: value('name'), phone: value('phone'),
-      city: isDelivery() ? value('city') : '', message: [...where, ...items, totalLine, ...note].join('\n'),
+      city: isDelivery() ? value('city') : '', message: [...where, ...items, ...totalLines, ...note].join('\n'),
       lang: cfg.lang, page: location.pathname,
     };
 
@@ -348,7 +376,9 @@ const config = {
   .cart li button:hover:not(:disabled) { background: var(--surface-2); }
   .cart li button:disabled { opacity: 0.35; cursor: default; }
   .line { grid-column: 3; text-align: end; white-space: nowrap; }
-  .total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); margin-block: var(--space-3) 0.25rem; font-size: var(--step-1); font-weight: 700; }
+  .sums { margin-block-start: var(--space-2); }
+  .sums p { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 0.25rem; color: var(--ink-soft); }
+  .total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-2); margin-block: var(--space-2) 0.5rem; font-size: var(--step-1); font-weight: 700; }
   .total strong { font-family: var(--font-head); font-weight: 800; }
   .total small { flex-basis: 100%; text-align: end; font-size: var(--step--1); font-weight: 500; color: var(--ink-soft); }
   .help { font-size: var(--step--1); color: var(--ink-soft); }

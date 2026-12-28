@@ -287,7 +287,12 @@
   "cart.remove": "Remove from basket",
   "cart.total": "Total",
   "cart.total.partial": "+ items with price on request",
-  "cart.total.note": "Delivery not included. We confirm prices, availability and delivery cost on WhatsApp.",
+  "cart.subtotal": "Subtotal",
+  "cart.delivery": "Delivery",
+  "cart.delivery.free": "Free",
+  "cart.delivery.confirm": "To be confirmed",
+  "cart.delivery.rule": "Delivery: {fee}, free from {from}.",
+  "cart.total.note": "We confirm prices and availability before sending.",
   "cart.details": "Your details",
   "cart.method": "Delivery method",
   "cart.method.delivery": "Delivery in Tunisia",
@@ -306,6 +311,5 @@
   "cart.done.title": "Your order is ready in WhatsApp",
   "cart.done.text": "Press Send in WhatsApp so it reaches us. If WhatsApp did not open, use the button below.",
   "cart.done.again": "Open WhatsApp",
-  "cart.wa.intro": "Hello E-Ride Lab, here is my order:",
-  "cart.wa.nodelivery": "delivery not included"
+  "cart.wa.intro": "Hello E-Ride Lab, here is my order:"
 }

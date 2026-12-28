@@ -68,6 +68,7 @@ Visitors add products to a basket (`/panier/`, `/ar/basket/`, `/en/basket/`), th
 - The basket is kept in the visitor's own browser (`src/scripts/cart.ts`). Names and prices always come from the product sheet.
 - Products without a price show "Prix sur demande" and are left out of the total. Products marked `out` can't be added.
 - Every order goes to the "Demandes" sheet and by e-mail, through the same script as the quote forms, as "Commande WhatsApp" or "Commande sur le site". Orders placed on the site arrive only there, so check the sheet or the e-mails. If `formsUrl` is empty, only the WhatsApp button is shown.
+- Delivery price: 5 TND under 100 TND of products, free from 100 TND, no fee for pickup. Change `deliveryFee` and `freeDeliveryFrom` in `src/site.config.ts`. When a product without a price could bring the order to the free amount, delivery shows "À confirmer".
 - Text: the `cart.*` keys in the language files.
 
 ## Quote requests

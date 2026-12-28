@@ -9,6 +9,9 @@ export const site = {
   address: null as string | null, // to be confirmed
   hours: null as string | null, // to be confirmed
   instagram: 'https://www.instagram.com/e2ridelab/',
+  // Basket delivery price in TND, and the order amount from which delivery is free.
+  deliveryFee: 5,
+  freeDeliveryFrom: 100,
   // Google Sheet published as CSV (File > Share > Publish to web > CSV). Empty = use src/data/products.csv.
   productsCsvUrl:
     'https://docs.google.com/spreadsheets/d/e/2PACX-1vSxSxPD2SSoqcxuTY-q1p3gPSZ1NjZeNTsR3Rg4glfYT4yWo9ov6ejjItX_uiwwW45hUsWUdemX7zHN/pub?gid=0&single=true&output=csv' as string,
