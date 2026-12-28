@@ -1,6 +1,8 @@
 ---
-// Basket page: articles, total, delivery details, then the whole order goes to WhatsApp.
-// A copy is sent to the same Google Apps Script as the quote forms (row in "Demandes" + e-mail).
+// Basket page: articles, total, delivery details, then two ways to order:
+// - on WhatsApp: opens WhatsApp with the order written, and sends the shop a copy
+// - on the site: sent only to the shop, and confirmed to the customer once the shop's script says it is saved
+// Both use the same Google Apps Script as the quote forms (row in "Demandes" + e-mail).
 // Text: keys "cart.*" in src/i18n/*.json.
 import Icon from '../components/Icon.astro';
 import StockBadge from '../components/StockBadge.astro';
@@ -22,6 +24,9 @@ const config = {
     intro: text('cart.wa.intro'), total: text('cart.total'), noDelivery: text('cart.wa.nodelivery'),
     name: text('form.name'), phone: text('form.short.phone'), city: text('form.city'), address: text('cart.address'),
     method: text('cart.method'), delivery: text('cart.method.delivery'), pickup: text('cart.method.pickup'), note: text('cart.note'),
+    doneWaTitle: text('cart.done.title'), doneWaText: text('cart.done.text'),
+    doneSiteTitle: text('cart.done.site.title'), doneSiteText: text('cart.done.site.text'),
+    sending: text('form.sending'), send: text('cart.send.site'),
     less: text('cart.less'), more: text('cart.more'), remove: text('cart.remove'),
   },
 };
@@ -37,8 +42,9 @@ const config = {
     </div>
 
     <div class="card state" data-state="done" hidden tabindex="-1">
-      <h2>{text('cart.done.title')}</h2>
-      <p>{text('cart.done.text')}</p>
+      <h2 data-done-title></h2>
+      <p data-done-text></p>
+      <p class="summary" data-summary></p>
       <div class="actions">
         <a class="btn btn--whatsapp" data-again href="#" target="_blank" rel="noopener"><Icon name="whatsapp" />{text('cart.done.again')}</a>
         <a class="btn btn--outline" href={pathFor('shop', lang)}>{text('cart.toshop')}</a>
@@ -93,7 +99,11 @@ const config = {
         </label>
         <!-- Spam trap: people never see or fill this field. -->
         <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
-        <button class="btn btn--whatsapp" type="submit"><Icon name="whatsapp" />{text('cart.send')}</button>
+        <div class="send">
+          <button class="btn btn--whatsapp" type="submit" value="whatsapp"><Icon name="whatsapp" />{text('cart.send')}</button>
+          {site.formsUrl && <button class="btn btn--gold" type="submit" value="site"><Icon name="bag" /><span data-site-label>{text('cart.send.site')}</span></button>}
+        </div>
+        <p class="err" data-fail role="alert" hidden>{text('cart.fail')}</p>
         <p class="help">{text('cart.nopay')} {text('form.privacy')}</p>
       </form>
     </div>
@@ -138,8 +148,9 @@ const config = {
 
   // The last order stays available in this tab, in case WhatsApp did not open.
   const LAST = 'eridelab-last-order';
-  let last = '';
-  try { last = sessionStorage.getItem(LAST) ?? ''; } catch { /* storage blocked */ }
+  interface Order { way: 'whatsapp' | 'site'; message: string }
+  let last: Order | null = null;
+  try { last = JSON.parse(sessionStorage.getItem(LAST) ?? 'null'); } catch { /* storage blocked */ }
 
   const lines = () => Object.entries(readCart()).filter(([id]) => byId.has(id)).map(([id, qty]) => ({ p: byId.get(id)!, qty }));
   const sum = (ls: ReturnType<typeof lines>) => {
@@ -151,7 +162,17 @@ const config = {
     const ls = lines();
     const state = ls.length ? 'full' : last ? 'done' : 'empty';
     root.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => (el.hidden = el.dataset.state !== state));
-    if (state === 'done') root.querySelector<HTMLAnchorElement>('[data-again]')!.href = waUrl(last);
+    if (state === 'done') {
+      const onSite = last!.way === 'site';
+      root.querySelector('[data-done-title]')!.textContent = onSite ? T.doneSiteTitle : T.doneWaTitle;
+      root.querySelector('[data-done-text]')!.textContent = onSite ? T.doneSiteText : T.doneWaText;
+      const summary = root.querySelector<HTMLElement>('[data-summary]')!;
+      summary.textContent = last!.message.replace(T.intro, '').trim();
+      summary.hidden = !onSite;
+      const again = root.querySelector<HTMLAnchorElement>('[data-again]')!;
+      again.href = waUrl(last!.message);
+      again.hidden = onSite;
+    }
 
     list.replaceChildren(...ls.map(({ p, qty }) => {
       const li = (row.content.cloneNode(true) as DocumentFragment).querySelector('li')!;
@@ -210,8 +231,38 @@ const config = {
     return Object.keys(checks).filter((k) => !checks[k]);
   }
 
-  form.addEventListener('submit', (ev) => {
+  const fail = form.querySelector<HTMLElement>('[data-fail]')!;
+  const buttons = [...form.querySelectorAll<HTMLButtonElement>('[type=submit]')];
+
+  /** Sends the order to the shop. True only when the script answers that it is saved. */
+  async function sendToShop(body: object): Promise<boolean> {
+    try {
+      // text/plain avoids a CORS preflight; keepalive lets it finish if the phone switches to WhatsApp.
+      const res = await fetch(cfg.endpoint, {
+        method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body),
+      });
+      return (await res.json()).ok === true;
+    } catch {
+      return false;
+    }
+  }
+
+  function finish(order: Order) {
+    last = order;
+    try { sessionStorage.setItem(LAST, JSON.stringify(order)); } catch { /* storage blocked */ }
+    writeCart({});
+    form.reset();
+    syncMethod();
+    render();
+    const done = root.querySelector<HTMLElement>('[data-state=done]')!;
+    done.focus();
+    done.scrollIntoView({ block: 'center' });
+  }
+
+  form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
+    const way = (ev.submitter as HTMLButtonElement | null)?.value === 'site' ? 'site' : 'whatsapp';
+    fail.hidden = true;
     const bad = invalid();
     if (bad.length) { field(bad[0]).focus(); return; }
     const ls = lines();
@@ -228,28 +279,33 @@ const config = {
     const message = [T.intro, '', ...items.map((i) => `• ${i}`), '', totalLine, '',
       `${T.name} : ${value('name')}`, `${T.phone} : ${value('phone')}`, ...where, ...note].join('\n');
 
-    if (cfg.endpoint && !value('website')) {
-      // Copy for the shop's sheet. WhatsApp opens either way, so a failure here must not stop the order.
-      // text/plain avoids a CORS preflight; keepalive lets it finish if the phone switches to WhatsApp.
-      fetch(cfg.endpoint, {
-        method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          type: 'order', typeLabel: 'Commande (panier)', name: value('name'), phone: value('phone'),
-          city: isDelivery() ? value('city') : '', message: [...where, ...items, totalLine, ...note].join('\n'),
-          lang: cfg.lang, page: location.pathname,
-        }),
-      }).catch(() => {});
+    const trapped = value('website') !== '';
+    const copy = {
+      type: 'order', typeLabel: way === 'site' ? 'Commande sur le site' : 'Commande WhatsApp', name: value('name'), phone: value('phone'),
+      city: isDelivery() ? value('city') : '', message: [...where, ...items, totalLine, ...note].join('\n'),
+      lang: cfg.lang, page: location.pathname,
+    };
+
+    if (way === 'site') {
+      const label = form.querySelector('[data-site-label]')!;
+      // Lock the page while sending, so the order can't change or be sent twice.
+      const layout = root.querySelector<HTMLElement>('[data-state=full]')!;
+      layout.inert = true;
+      buttons.forEach((b) => (b.disabled = true));
+      label.textContent = T.sending;
+      const saved = !trapped && (await sendToShop(copy));
+      layout.inert = false;
+      buttons.forEach((b) => (b.disabled = false));
+      label.textContent = T.send;
+      // Not confirmed: keep the basket and the details, and point to WhatsApp.
+      if (saved) finish({ way, message });
+      else { fail.hidden = false; buttons[0].focus(); }
+      return;
     }
 
-    last = message;
-    try { sessionStorage.setItem(LAST, message); } catch { /* storage blocked */ }
-    writeCart({});
-    form.reset();
-    syncMethod();
-    render();
-    const done = root.querySelector<HTMLElement>('[data-state=done]')!;
-    done.focus();
-    done.scrollIntoView({ block: 'center' });
+    // WhatsApp opens whether or not the shop's copy is saved.
+    if (cfg.endpoint && !trapped) void sendToShop(copy);
+    finish({ way, message });
     const win = window.open(waUrl(message), '_blank');
     if (win) win.opener = null;
     else location.href = waUrl(message); // pop-up blocked (e.g. inside the Instagram app)
@@ -299,7 +355,10 @@ const config = {
 
   form { display: grid; gap: var(--space-2); }
   form h2 { font-size: var(--step-2); margin: 0; }
-  form .help { margin: 0; }
+  form .help, form p.err { margin: 0; }
+  .send { display: grid; gap: 0.75rem; }
+  .send .btn:disabled { opacity: 0.6; cursor: progress; }
+  .summary { white-space: pre-line; padding: var(--space-2); background: var(--surface-2); border-radius: var(--radius); font-size: 0.95rem; overflow-wrap: anywhere; }
   fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
   legend { font-weight: 600; padding: 0; margin-block-end: 0.35rem; }
   .delivery-fields { display: grid; gap: var(--space-2); }
