@@ -34,6 +34,8 @@
   --surface-2: #f7f3e6;
   --line: #e4e0d0;
   --gold: #c9a227;        /* accents, icons, lines on dark or white */
+  --gold-rgb: 201 162 39; /* same colour, for transparent tints */
+  --on-gold: #0e0e10;     /* text on the accent colour */
   --gold-text: #7a600a;   /* gold text (passes WCAG AA on white and cream) */
   --gold-light: #e2c25a;  /* gold button hover */
   --whatsapp: #25d366;
@@ -149,7 +151,7 @@ img, svg { max-width: 100%; height: auto; display: block; }
   z-index: 100;
   padding: 0.6rem 1rem;
   background: var(--gold);
-  color: var(--ink);
+  color: var(--on-gold);
   font-weight: 700;
   border-radius: var(--radius);
 }
@@ -175,8 +177,8 @@ img, svg { max-width: 100%; height: auto; display: block; }
 .btn svg { width: 1.3em; height: 1.3em; flex: none; }
 .btn--whatsapp { background: var(--whatsapp); color: var(--ink); }
 .btn--whatsapp:hover { background: #1fbd59; color: var(--ink); }
-.btn--gold { background: var(--gold); color: var(--ink); }
-.btn--gold:hover { background: var(--gold-light); color: var(--ink); }
+.btn--gold { background: var(--gold); color: var(--on-gold); }
+.btn--gold:hover { background: var(--gold-light); color: var(--on-gold); }
 .btn--outline { border-color: currentColor; color: var(--text); background: transparent; }
 
 /* Cards */
