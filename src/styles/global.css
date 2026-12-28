@@ -24,19 +24,23 @@
 
 :root {
   /* Colours */
+  /* Dark theme: --ink is the page background and the text on gold/green buttons,
+     --text is the text on the page. */
+  color-scheme: dark;
   --ink: #0e0e10;
+  --text: #f2f2f0;
   --ink-2: #1c1c21;
-  --ink-soft: #4a4a52;
-  --surface: #ffffff;
-  --surface-2: #f5f5f2;
-  --line: #e4e2da;
+  --ink-soft: #c9c9c4;
+  --surface: #18181c;
+  --surface-2: #121215;
+  --line: #2e2e35;
   --gold: #c9a227;        /* accents, icons, lines on dark or white */
-  --gold-text: #7f640a;   /* gold text on white (passes WCAG AA) */
+  --gold-text: #e2c25a;   /* gold text (passes WCAG AA on the dark surfaces) */
   --gold-on-dark: #e2c25a;
   --whatsapp: #25d366;
   --ok: #17703d;
   --warn: #b26a00;
-  --muted: #6b6b73;
+  --muted: #a5a5ab;
 
   /* Type */
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -75,8 +79,8 @@ body {
   font-family: var(--font-body);
   font-size: var(--step-0);
   line-height: 1.6;
-  color: var(--ink);
-  background: var(--surface);
+  color: var(--text);
+  background: var(--ink);
   text-rendering: optimizeLegibility;
 }
 :lang(ar) body { line-height: 1.8; }
@@ -94,7 +98,7 @@ h3 { font-size: var(--step-1); font-weight: 700; }
 p { margin: 0 0 var(--space-2); }
 
 a { color: var(--gold-text); text-underline-offset: 0.2em; }
-a:hover { color: var(--ink); }
+a:hover { color: var(--text); }
 img, svg { max-width: 100%; height: auto; display: block; }
 
 :focus-visible {
@@ -116,7 +120,7 @@ img, svg { max-width: 100%; height: auto; display: block; }
 
 .section { padding-block: var(--space-5); }
 .section--alt { background: var(--surface-2); }
-.section--dark { background: var(--ink); color: #f2f2f0; }
+.section--dark { background: var(--surface-2); }
 .section--dark a:not(.btn) { color: var(--gold-on-dark); }
 
 .eyebrow {
@@ -176,7 +180,7 @@ img, svg { max-width: 100%; height: auto; display: block; }
 .btn--whatsapp:hover { background: #1fbd59; color: var(--ink); }
 .btn--gold { background: var(--gold); color: var(--ink); }
 .btn--gold:hover { background: var(--gold-on-dark); color: var(--ink); }
-.btn--outline { border-color: currentColor; color: var(--ink); background: transparent; }
+.btn--outline { border-color: currentColor; color: var(--text); background: transparent; }
 .section--dark .btn--outline { color: #f2f2f0; }
 
 /* Cards */
@@ -193,9 +197,9 @@ img, svg { max-width: 100%; height: auto; display: block; }
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
-  border: 2px dashed #c9c6ba;
+  border: 2px dashed #3a3a40;
   border-radius: var(--radius-lg);
-  background: repeating-linear-gradient(45deg, #f1f0ea, #f1f0ea 12px, #ebe9e1 12px, #ebe9e1 24px);
+  background: repeating-linear-gradient(45deg, #1c1c21, #1c1c21 12px, #22222a 12px, #22222a 24px);
   color: var(--muted);
   font-size: var(--step--1);
   font-weight: 600;
