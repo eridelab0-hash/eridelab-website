@@ -27,6 +27,7 @@ export const routes = {
   batteries: { fr: 'batteries-sur-mesure', ar: 'custom-batteries', en: 'custom-battery-packs' },
   about: { fr: 'a-propos', ar: 'about', en: 'about' },
   contact: { fr: 'contact', ar: 'contact', en: 'contact' },
+  cart: { fr: 'panier', ar: 'basket', en: 'basket' },
 } satisfies Record<string, Record<Lang, string>>;
 export type RouteKey = keyof typeof routes;
 

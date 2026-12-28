@@ -1,0 +1,12 @@
+---
+// "Add to basket" button. The click is handled once for the whole site in CartToast.astro.
+import Icon from './Icon.astro';
+import { type Lang, t } from '../i18n';
+import type { Product } from '../data/products';
+interface Props { product: Product; lang: Lang; short?: boolean }
+const { product: p, lang, short = false } = Astro.props;
+---
+<button type="button" class="btn btn--gold add" data-add={p.id} data-name={p.name[lang]}
+  aria-label={`${t(lang, 'cart.add')} – ${p.name[lang]}`}>
+  <Icon name="bag" />{t(lang, short ? 'cart.add.short' : 'cart.add')}
+</button>

@@ -6,7 +6,7 @@ import { getProducts } from '../data/products';
 export const GET: APIRoute = async ({ site }) => {
   const langs = Object.keys(languages) as Lang[];
   const groups: Record<Lang, string>[] = [
-    ...(Object.keys(routes) as RouteKey[]).map((r) => Object.fromEntries(langs.map((l) => [l, pathFor(r, l)])) as Record<Lang, string>),
+    ...(Object.keys(routes) as RouteKey[]).filter((r) => r !== 'cart').map((r) => Object.fromEntries(langs.map((l) => [l, pathFor(r, l)])) as Record<Lang, string>),
     ...(await getProducts()).map((p) => Object.fromEntries(langs.map((l) => [l, productPath(p.id, l)])) as Record<Lang, string>),
   ];
   const abs = (p: string) => new URL(p, site).href;

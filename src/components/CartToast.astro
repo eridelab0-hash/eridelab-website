@@ -1,0 +1,46 @@
+---
+// Small "added to basket" message, and the script behind every "Add to basket" button.
+import { type Lang, t, pathFor } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<div class="toast-zone" role="status" data-added={t(lang, 'cart.added')}>
+  <div class="toast" hidden>
+    <p></p>
+    <a href={pathFor('cart', lang)}>{t(lang, 'cart.view')}</a>
+  </div>
+</div>
+
+<script>
+  import { readCart, setQty, updateBadge } from '../scripts/cart';
+
+  const zone = document.querySelector<HTMLElement>('.toast-zone')!;
+  const toast = zone.querySelector<HTMLElement>('.toast')!;
+  let timer = 0;
+
+  document.addEventListener('click', (ev) => {
+    const btn = (ev.target as Element).closest<HTMLElement>('[data-add]');
+    if (!btn) return;
+    const id = btn.dataset.add!;
+    setQty(id, (readCart()[id] ?? 0) + 1);
+    toast.querySelector('p')!.textContent = `${zone.dataset.added} ${btn.dataset.name}`;
+    toast.hidden = false;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (toast.hidden = true), 5000);
+  });
+
+  updateBadge();
+  window.addEventListener('pageshow', updateBadge); // back button
+  window.addEventListener('storage', updateBadge); // changed in another tab
+</script>
+
+<style>
+  .toast-zone { position: fixed; z-index: 55; inset-block-start: 4.75rem; inset-inline: 1rem; display: flex; justify-content: flex-end; pointer-events: none; }
+  .toast {
+    pointer-events: auto; display: flex; align-items: center; gap: var(--space-2); max-width: 26rem;
+    padding: 0.75rem 1rem; background: var(--surface); border: 1.5px solid var(--gold); border-radius: var(--radius); box-shadow: 0 8px 28px rgb(0 0 0 / 0.18);
+  }
+  .toast[hidden] { display: none; }
+  .toast p { margin: 0; font-size: 0.95rem; }
+  .toast a { flex: none; font-weight: 700; padding-block: 0.6rem; }
+</style>

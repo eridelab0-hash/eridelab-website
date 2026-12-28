@@ -2,6 +2,7 @@
 // One product page, with Product structured data for Google.
 import Icon from '../components/Icon.astro';
 import StockBadge from '../components/StockBadge.astro';
+import AddToCart from '../components/AddToCart.astro';
 import ProductCard from '../components/ProductCard.astro';
 import { type Lang, t, pathFor, whatsappLink } from '../i18n';
 import { type Product, getProducts, formatPrice } from '../data/products';
@@ -26,7 +27,10 @@ const related = (await getProducts()).filter((o) => o.id !== p.id && o.category 
         <StockBadge stock={p.stock} lang={lang} />
         <p class="price">{price ? <span class="ltr">{price}</span> : t(lang, 'shop.price.ask')}</p>
         {p.short[lang] && <p class="desc">{p.short[lang]}</p>}
-        <a class="btn btn--whatsapp big" href={whatsappLink(waText)}><Icon name="whatsapp" />{t(lang, 'shop.order')}</a>
+        <div class="buy">
+          {p.stock !== 'out' && <AddToCart product={p} lang={lang} />}
+          <a class="btn btn--whatsapp" href={whatsappLink(waText)}><Icon name="whatsapp" />{t(lang, 'shop.order')}</a>
+        </div>
         <p class="delivery"><Icon name="truck" size={20} />{t(lang, 'shop.delivery')}</p>
       </div>
     </div>
@@ -47,8 +51,8 @@ const related = (await getProducts()).filter((o) => o.id !== p.id && o.category 
   h1 { font-size: var(--step-3); margin-block: 0.25rem var(--space-2); }
   .price { font-family: var(--font-head); font-size: var(--step-3); font-weight: 800; margin-block: var(--space-2); }
   .desc { color: var(--ink-soft); font-size: var(--step-1); }
-  .big { width: 100%; min-height: 3.5rem; font-size: 1.1rem; margin-block: var(--space-2); }
-  @media (min-width: 56rem) { .big { width: auto; } }
+  .buy { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: var(--space-2); }
+  .buy :global(.btn) { flex: 1 1 15rem; min-height: 3.5rem; font-size: 1.05rem; }
   .delivery { display: flex; gap: 0.6rem; align-items: center; color: var(--ink-soft); }
   .delivery :global(svg) { color: var(--gold-text); flex: none; }
   .related { margin-block-start: var(--space-5); }

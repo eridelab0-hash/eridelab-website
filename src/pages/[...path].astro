@@ -12,6 +12,7 @@ import Services from '../views/Services.astro';
 import Batteries from '../views/Batteries.astro';
 import About from '../views/About.astro';
 import Contact from '../views/Contact.astro';
+import Cart from '../views/Cart.astro';
 import { type Lang, type RouteKey, routes, languages, pathFor, productPath, t } from '../i18n';
 import { type Product, getProducts, formatPrice } from '../data/products';
 import { site } from '../site.config';
@@ -29,7 +30,7 @@ export async function getStaticPaths() {
 }
 
 const { lang, route, product } = Astro.props as { lang: Lang; route: RouteKey; product?: Product };
-const views: Partial<Record<RouteKey, any>> = { home: Home, shop: Shop, services: Services, batteries: Batteries, about: About, contact: Contact };
+const views: Partial<Record<RouteKey, any>> = { home: Home, shop: Shop, services: Services, batteries: Batteries, about: About, contact: Contact, cart: Cart };
 const View = views[route] ?? Placeholder;
 const meta = (key: string, fallback: string) => {
   const v = t(lang, key);

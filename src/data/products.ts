@@ -106,9 +106,4 @@ export async function getProducts(): Promise<Product[]> {
   return cache;
 }
 
-/** "1 899 TND" style price, or null when the price is on request. */
-export function formatPrice(price: number | null, lang: Lang): string | null {
-  if (price === null) return null;
-  const n = new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'fr-FR', { maximumFractionDigits: 3 }).format(price);
-  return lang === 'ar' ? `${n} د.ت` : `${n} TND`;
-}
+export { formatPrice } from './price';

@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import StockBadge from './StockBadge.astro';
+import AddToCart from './AddToCart.astro';
 import { type Lang, t, whatsappLink, productPath } from '../i18n';
 import { type Product, formatPrice } from '../data/products';
 interface Props { product: Product; lang: Lang }
@@ -21,9 +22,12 @@ const href = productPath(p.id, lang);
   </div>
   <h3><a href={href}>{p.name[lang]}</a></h3>
   <p class:list={['price', { ask: !price }]}>{price ? <span class="ltr">{price}</span> : t(lang, 'shop.price.ask')}</p>
-  <a class="btn btn--whatsapp" href={whatsappLink(waText)} aria-label={`${t(lang, 'shop.order')} – ${p.name[lang]}`}>
-    <Icon name="whatsapp" />{t(lang, 'shop.order.short')}
-  </a>
+  <div class="buy">
+    {p.stock !== 'out' && <AddToCart product={p} lang={lang} short />}
+    <a class:list={['btn', 'btn--whatsapp', { icon: p.stock !== 'out' }]} href={whatsappLink(waText)} aria-label={`${t(lang, 'shop.order')} – ${p.name[lang]}`}>
+      <Icon name="whatsapp" />{p.stock === 'out' && t(lang, 'cta.whatsapp.short')}
+    </a>
+  </div>
 </article>
 
 <style>
@@ -37,10 +41,15 @@ const href = productPath(p.id, lang);
   h3 a:hover { color: var(--gold-text); }
   .price { margin: 0 0 auto; font-size: 1.2rem; font-weight: 800; font-family: var(--font-head); }
   .price.ask { font-size: 0.95rem; font-weight: 700; color: var(--ink-soft); font-family: var(--font-body); }
-  .btn { width: 100%; }
+  .buy { display: flex; gap: 0.5rem; }
+  .buy :global(.btn) { flex: 1; min-width: 0; }
+  .buy .btn.icon { flex: none; width: 3rem; padding: 0; }
   @media (max-width: 30rem) {
     .product { padding: 0.75rem; }
     h3 { font-size: 0.95rem; }
-    .btn { padding-inline: 0.5rem; font-size: 0.95rem; }
+    .buy { gap: 0.4rem; }
+    .buy :global(.btn) { padding-inline: 0.4rem; font-size: 0.92rem; gap: 0.4rem; }
+    .buy .btn.icon { width: 2.75rem; }
   }
+  @media (max-width: 23rem) { .buy :global(.add svg) { display: none; } }
 </style>
