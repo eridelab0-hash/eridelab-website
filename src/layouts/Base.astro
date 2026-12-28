@@ -1,6 +1,7 @@
 ---
 // Shared page shell: language, text direction, SEO tags, header, footer, WhatsApp button.
 import '../styles/global.css';
+import '../styles/color-options.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
@@ -50,6 +51,30 @@ const ogLocale = { fr: 'fr_TN', ar: 'ar_TN', en: 'en_US' }[lang];
     <meta property="og:url" content={canonical.href} />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <script is:inline>
+      // Temporary colour comparison: ?color=1..5, remembered while browsing.
+      (() => {
+        const root = document.documentElement;
+        const ok = (n) => ['1', '2', '3', '4', '5'].includes(n);
+        const set = (n) => {
+          root.dataset.color = n;
+          try { localStorage.setItem('color', n); } catch {}
+          document.querySelectorAll('.color-switch button').forEach((b) => b.setAttribute('aria-pressed', String(b.value === n)));
+        };
+        const asked = new URLSearchParams(location.search).get('color');
+        let saved = null;
+        try { saved = localStorage.getItem('color'); } catch {}
+        const first = ok(asked) ? asked : ok(saved) ? saved : '1';
+        set(first);
+        document.addEventListener('DOMContentLoaded', () => {
+          set(first);
+          document.querySelector('.color-switch').addEventListener('click', (e) => {
+            const b = e.target.closest('button');
+            if (b) set(b.value);
+          });
+        });
+      })();
+    </script>
     <slot name="head" />
   </head>
   <body>
@@ -58,6 +83,11 @@ const ogLocale = { fr: 'fr_TN', ar: 'ar_TN', en: 'en_US' }[lang];
       <slot />
     </main>
     <Footer lang={lang} />
+    <div class="color-switch" role="group" aria-label="Couleur">
+      {[['1', '#c9a227', '#0e0e10'], ['2', '#a3e635', '#0e0e10'], ['3', '#1f5eff', '#fff'], ['4', '#d93f0b', '#fff'], ['5', '#0e0e10', '#fff']].map(([n, bg, fg]) => (
+        <button type="button" value={n} aria-pressed="false" style={`background:${bg};color:${fg}`}>{n}</button>
+      ))}
+    </div>
     <WhatsAppFloat lang={lang} message={whatsappMessage} />
   </body>
 </html>
