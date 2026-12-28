@@ -287,7 +287,12 @@
   "cart.remove": "نحّي من السلة",
   "cart.total": "المجموع",
   "cart.total.partial": "+ منتوجات سعرها عند الطلب",
-  "cart.total.note": "من غير التوصيل. نأكدولك الأسعار، التوفر وسوم التوصيل على واتساب.",
+  "cart.subtotal": "مجموع المنتوجات",
+  "cart.delivery": "التوصيل",
+  "cart.delivery.free": "مجاني",
+  "cart.delivery.confirm": "يتأكد معاك",
+  "cart.delivery.rule": "التوصيل بـ {fee}، ومجاني من {from} شراء.",
+  "cart.total.note": "نأكدولك الأسعار والتوفر قبل ما نبعثو.",
   "cart.details": "معلوماتك",
   "cart.method": "الاستلام",
   "cart.method.delivery": "توصيل في تونس",
@@ -306,6 +311,5 @@
   "cart.done.title": "طلبيتك حاضرة في واتساب",
   "cart.done.text": "انزل على إرسال في واتساب باش توصلنا. كان واتساب ما تحلش، استعمل البوتون هذا.",
   "cart.done.again": "حل واتساب",
-  "cart.wa.intro": "مرحبا E-Ride Lab، هذي طلبيتي:",
-  "cart.wa.nodelivery": "من غير التوصيل"
+  "cart.wa.intro": "مرحبا E-Ride Lab، هذي طلبيتي:"
 }
